@@ -36,7 +36,7 @@ export const CATALOG = [
   { id: 'sharp-innova-short-kayu', img: 'img/cut/sharp-innova-short-kayu.webp', name: 'Sharp Innova Short Kayu', category: 'Senapan', detail: 'Senapan pompa, popor kayu', price: 685000, sharp: true },
   { id: 'sharp-innova-tiger-truglo', img: 'img/cut/15.webp', name: 'Sharp Innova Tiger Truglo', category: 'Senapan', detail: 'Senapan pompa', price: 1000000, sharp: true },
   { id: 'sharp-innova-tiger-r8-truglo', img: 'img/cut/sharp-tiger-r8.webp', name: 'Sharp Innova Tiger Long Barrel R8 Truglo', category: 'Senapan', detail: 'Senapan pompa, laras panjang', price: 1000000, sharp: true },
-  { id: 'cd-predator-tactical', name: 'CD Predator Tactical', category: 'Senapan', detail: '', price: 2400000 },
+  { id: 'cd-predator-tactical', img: 'img/cut/cd-predator-tactical.webp', name: 'CD Predator Tactical', category: 'Senapan', detail: 'Senapan PCP', price: 2400000 },
   { id: 'fx-crown', img: 'img/cut/fx-crown.webp', name: 'FX Crown', category: 'Senapan', detail: 'Kaliber 4.5 mm', price: null },
   { id: 'benjamin-marauder', img: 'img/cut/benjamin-marauder.webp', img2: 'img/cut/13.webp', name: 'Benjamin Marauder', category: 'Senapan', detail: '', price: 1650000 },
 
