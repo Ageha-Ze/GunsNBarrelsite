@@ -10,18 +10,21 @@ export const GROUP_LABELS = {
 };
 
 const PI = Math.PI;
-const TY = 0.40;                                   // compression tube axis height (design coordinates)
-const BY = 0.55;                                   // barrel (bore) axis height
-const K = 0.5;                                     // radial scale of valve / pump internals (tube is slim, r = 0.1)
-const PIVOT = new THREE.Vector3(3.55, 0.15, 0);    // pump arm hinge (design coordinates)
-const OPEN_ANGLE = 0.43;                           // ~25 deg (long arm: rear end drops ~2 units)
+const TY = 0.40;                                   // compression tube axis height (design coordinates) == top edge of the wood
+const RT = 0.136;                                  // compression tube radius
+const RB = 0.11;                                   // barrel radius (sits on the tube, slightly thinner)
+const BY = TY + 0.235;                             // barrel (bore) axis height
+const K = 0.68;                                    // radial scale of valve / pump internals (tube r = 0.2 * K)
+const WB = -0.20;                                  // bottom line of the fore-stock / pump arm
+const PIVOT = new THREE.Vector3(3.07, 0.20, 0);    // pump arm hinge at its FRONT end (design coordinates)
+const OPEN_ANGLE = 0.62;                           // ~35 deg (arm 2.9 long: rear end drops ~1.6 units)
 
 /* ------------------------------------------------------------------ */
 /* Materials                                                           */
 /* ------------------------------------------------------------------ */
 const MAT = {
-  blued: () => new THREE.MeshPhysicalMaterial({ color: 0x1b1d20, metalness: 0.85, roughness: 0.32, clearcoat: 0.35, clearcoatRoughness: 0.3 }),
-  bluedPlate: () => new THREE.MeshPhysicalMaterial({ color: 0x2a2e34, metalness: 0.8, roughness: 0.42, clearcoat: 0.2 }),
+  blued: () => new THREE.MeshPhysicalMaterial({ color: 0x17191c, metalness: 0.8, roughness: 0.42, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
+  bluedPlate: () => new THREE.MeshPhysicalMaterial({ color: 0x24272c, metalness: 0.8, roughness: 0.5, clearcoat: 0.1 }),
   brass: () => new THREE.MeshStandardMaterial({ color: 0xc9a14a, metalness: 1, roughness: 0.28 }),
   brassDull: () => new THREE.MeshStandardMaterial({ color: 0xb08a3a, metalness: 1, roughness: 0.42 }),
   steel: () => new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.95, roughness: 0.28 }),
@@ -44,47 +47,54 @@ function makeWoodTexture() {
   let seed = 1337;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const grad = g.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, '#6a3520'); grad.addColorStop(0.3, '#86472a');
-  grad.addColorStop(0.6, '#7b3f25'); grad.addColorStop(1, '#6e3621');
+  grad.addColorStop(0, '#8d4d2d'); grad.addColorStop(0.35, '#9a5634');
+  grad.addColorStop(0.65, '#93502f'); grad.addColorStop(1, '#8a4b2c');
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
-  // broad darker/lighter growth bands, long and nearly straight
-  for (let i = 0; i < 22; i++) {
-    const y0 = rnd() * H, h = 5 + rnd() * 30, amp = 2 + rnd() * 8, f = 0.0012 + rnd() * 0.003, ph = rnd() * 6.28;
-    g.fillStyle = rnd() > 0.4 ? `rgba(34,13,7,${0.06 + rnd() * 0.14})` : `rgba(176,104,60,${0.05 + rnd() * 0.1})`;
+  // broad, very subtle growth bands, long and straight
+  for (let i = 0; i < 16; i++) {
+    const y0 = rnd() * H, h = 6 + rnd() * 26, amp = 1 + rnd() * 3, f = 0.0008 + rnd() * 0.002, ph = rnd() * 6.28;
+    g.fillStyle = rnd() > 0.45 ? `rgba(60,24,12,${0.04 + rnd() * 0.07})` : `rgba(190,120,76,${0.04 + rnd() * 0.07})`;
     g.beginPath(); g.moveTo(0, y0);
     for (let x = 0; x <= W; x += 16) g.lineTo(x, y0 + Math.sin(x * f + ph) * amp);
     for (let x = W; x >= 0; x -= 16) g.lineTo(x, y0 + h + Math.sin(x * f + ph) * amp);
     g.closePath(); g.fill();
   }
-  // fine grain lines
-  for (let i = 0; i < 900; i++) {
-    const y0 = rnd() * H, amp = 1 + rnd() * 6, f = 0.0015 + rnd() * 0.004, ph = rnd() * 6.28, a = 0.05 + rnd() * 0.3;
-    g.strokeStyle = `rgba(${28 + rnd() * 24},${10 + rnd() * 10},5,${a})`;
-    g.lineWidth = 0.5 + rnd() * 1.5;
+  // natural grain: clustered, irregular spacing and width, gentle waviness drifting along the length
+  let yy = rnd() * 6;
+  while (yy < H) {
+    const cluster = rnd() < 0.25;
+    yy += cluster ? 1 + rnd() * 3 : 2 + rnd() * 14;
+    const amp = 0.8 + rnd() * 4, f = 0.0006 + rnd() * 0.0025, ph = rnd() * 6.28, drift = (rnd() - 0.5) * 14;
+    const a = 0.03 + rnd() * (cluster ? 0.22 : 0.12), lw = 0.4 + Math.pow(rnd(), 2) * 2.6;
+    g.strokeStyle = `rgba(${48 + rnd() * 30},${18 + rnd() * 12},8,${a})`;
+    g.lineWidth = lw;
     g.beginPath();
-    for (let x = 0; x <= W; x += 10) {
-      const y = y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 2.9 + ph * 1.7) * amp * 0.3;
+    for (let x = 0; x <= W; x += 12) {
+      const y = yy + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3.1 + ph * 2) * amp * 0.25 + drift * (x / W);
       if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
     }
     g.stroke();
   }
-  // stretched cathedral figures
-  for (let k = 0; k < 4; k++) {
-    const cx = rnd() * W, cy = rnd() * H;
-    for (let r = 1; r < 10; r++) {
-      g.strokeStyle = `rgba(42,16,8,${0.15 - r * 0.012})`; g.lineWidth = 1 + rnd();
-      g.beginPath(); g.ellipse(cx, cy, r * 110, r * 8, 0, 0, PI * 2); g.stroke();
-    }
+  // a few darker figure streaks
+  for (let k = 0; k < 7; k++) {
+    const y0 = rnd() * H, x0 = rnd() * W * 0.8, len = 250 + rnd() * 700, h = 3 + rnd() * 9;
+    const gr = g.createLinearGradient(x0, 0, x0 + len, 0);
+    gr.addColorStop(0, 'rgba(45,16,7,0)'); gr.addColorStop(0.5, `rgba(45,16,7,${0.12 + rnd() * 0.12})`); gr.addColorStop(1, 'rgba(45,16,7,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.moveTo(x0, y0);
+    for (let x = 0; x <= len; x += 20) g.lineTo(x0 + x, y0 - Math.sin(x / len * PI) * h + Math.sin(x * 0.01 + k) * 1.5);
+    for (let x = len; x >= 0; x -= 20) g.lineTo(x0 + x, y0 + Math.sin(x / len * PI) * h + Math.sin(x * 0.01 + k) * 1.5);
+    g.closePath(); g.fill();
   }
-  // pores (short dashes along the grain)
-  for (let i = 0; i < 3500; i++) {
-    g.fillStyle = `rgba(26,10,5,${0.08 + rnd() * 0.2})`;
-    g.fillRect(rnd() * W, rnd() * H, 3 + rnd() * 14, 1);
+  // short pores along the grain
+  for (let i = 0; i < 2200; i++) {
+    g.fillStyle = `rgba(50,20,10,${0.05 + rnd() * 0.1})`;
+    g.fillRect(rnd() * W, rnd() * H, 3 + rnd() * 12, 1);
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping;
-  tex.repeat.set(0.28, 1.2);         // u = model X (along the grain), v = model Y; long grain, no mirror seam over the stock
-  tex.offset.set(1.4, 0);
+  tex.repeat.set(0.18, 0.9);         // u = model X (along the grain), v = model Y; long grain, no mirror seam over the stock
+  tex.offset.set(0.9, 0);
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -104,12 +114,12 @@ function makeCtx(high) {
       if (key === 'walnut' || key === 'walnutB') {
         let map = wood;
         if (wood && key === 'walnutB') {                      // forend: own offset so its u range stays inside one tile
-          if (!ctx.woodB) { ctx.woodB = wood.clone(); ctx.woodB.offset.set(0.95, 0.3); ctx.woodB.needsUpdate = true; ctx.textures.push(ctx.woodB); }
+          if (!ctx.woodB) { ctx.woodB = wood.clone(); ctx.woodB.offset.set(0.6, 0.3); ctx.woodB.needsUpdate = true; ctx.textures.push(ctx.woodB); }
           map = ctx.woodB;
         }
         return new THREE.MeshPhysicalMaterial({
-          color: wood ? 0xffffff : 0x7a3d22, map, bumpMap: map, bumpScale: 0.3,
-          metalness: 0, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.28,
+          color: wood ? 0xd6c4b8 : 0x934f2f, map, bumpMap: map, bumpScale: 0.12,
+          metalness: 0, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.45,
         });
       }
       return MAT[key]();
@@ -272,160 +282,116 @@ class PartBuilder {
 /* Part builders (design coordinates; pump arm in pivot-local coords)  */
 /* ------------------------------------------------------------------ */
 function buildReceiver(P, c) {
-  // short, low black block just ahead of the wrist
-  P.add(bevExtrude(rrect(-2.85, 0.29, -1.5, 0.63, 0.04), 0.30, 0.04, c), 'blued');
+  const x0 = -2.21, x1 = -0.96, y0 = 0.40, y1 = 0.80, W = 0.28;
+  P.add(bevExtrude(rrect(x0, y0, x1, y1, 0.04), W, 0.04, c), 'blued');
   for (const s of [1, -1]) {
-    P.add(bevExtrude(rrect(-2.65, 0.35, -1.75, 0.57, 0.03), 0.02, 0.006, c), 'bluedPlate', [0, 0, s * 0.15]);
-    P.add(bevExtrude(rrect(-2.58, 0.385, -1.82, 0.535, 0.025), 0.012, 0.003, c), 'blued', [0, 0, s * 0.158]);
+    P.add(bevExtrude(rrect(-2.06, 0.45, -1.2, 0.74, 0.03), 0.02, 0.006, c), 'bluedPlate', [0, 0, s * (W / 2 + 0.002)]);
+    P.add(bevExtrude(rrect(-1.99, 0.48, -1.27, 0.71, 0.025), 0.012, 0.003, c), 'blued', [0, 0, s * (W / 2 + 0.010)]);
     if (c.high) {
-      for (const x of [-2.74, -1.66]) {
-        P.add(cylZ(0.022, 0.012, 20), 'steel', [x, 0.46, s * 0.154]);
-        P.add(new THREE.BoxGeometry(0.04, 0.006, 0.004), 'slot', [x, 0.46, s * 0.161]);
+      for (const x of [-2.12, -1.1]) {
+        P.add(cylZ(0.022, 0.012, 20), 'steel', [x, 0.59, s * (W / 2 + 0.002)]);
+        P.add(new THREE.BoxGeometry(0.04, 0.006, 0.004), 'slot', [x, 0.59, s * (W / 2 + 0.009)]);
       }
     }
   }
   // bolt slot on the right side
-  P.add(new THREE.BoxGeometry(0.5, 0.035, 0.012), 'slot', [-2.15, BY, -0.152]);
+  P.add(new THREE.BoxGeometry(0.5, 0.03, 0.012), 'slot', [-1.62, BY, -W / 2 - 0.0005]);
   // front collars where barrel and tube enter
-  P.add(latheX(tubeLoop(-1.52, -1.44, 0.088, 0.058, 0.01), c.seg), 'blued', [0, BY, 0]);
-  P.add(latheX(tubeLoop(-1.52, -1.44, 0.128, 0.098, 0.012), c.seg), 'blued', [0, TY, 0]);
+  P.add(latheX(tubeLoop(-1.0, -0.92, RB + 0.02, RB - 0.012, 0.01), c.seg), 'blued', [0, BY, 0]);
+  P.add(latheX(tubeLoop(-1.0, -0.92, RT + 0.025, RT - 0.01, 0.012), c.seg), 'blued', [0, TY, 0]);
 }
 
 function buildBarrel(P, c) {
   const S = c.seg;
-  // thin barrel: from inside the receiver to the muzzle
-  P.add(latheX([[-2.0, 0], [-2.0, 0.062], [-1.5, 0.062], [-1.42, 0.057], [4.74, 0.055], [4.76, 0.066], [4.8, 0.066], [4.8, 0]], S), 'blued', [0, BY, 0]);
+  // barrel: from inside the receiver to the muzzle, slight crown
+  P.add(latheX([[-1.95, 0], [-1.95, RB], [4.72, RB], [4.76, RB + 0.012], [4.8, RB + 0.012], [4.8, 0]], S), 'blued', [0, BY, 0]);
   // bore at the muzzle
-  P.add(new THREE.CircleGeometry(0.026, c.seg2).rotateY(PI / 2), 'slot', [4.801, BY, 0]);
-  // knurled muzzle ring + flanges
-  P.add(knurlX(0.088, 0.078, 0.22, c.high ? 28 : 12), 'blued', [4.63, BY, 0]);
-  P.add(latheX(tubeLoop(4.47, 4.505, 0.092, 0.05, 0.004), S), 'bluedPlate', [0, BY, 0]);
-  P.add(latheX(tubeLoop(4.735, 4.77, 0.092, 0.05, 0.004), S), 'bluedPlate', [0, BY, 0]);
-  // hooded post front sight
-  P.add(new THREE.BoxGeometry(0.2, 0.05, 0.07), 'blued', [4.62, 0.63, 0]);
-  P.add(new THREE.BoxGeometry(0.03, 0.07, 0.03), 'blued', [4.66, 0.69, 0]);
-  P.add(latheX(tubeLoop(4.57, 4.79, 0.062, 0.05, 0.004), c.seg2), 'blued', [0, 0.76, 0]);
-  P.add(new THREE.BoxGeometry(0.014, 0.08, 0.012), 'steel', [4.71, 0.745, 0]);
-  // rear sight: low ramp on the receiver + small notched leaf
-  const ramp = new THREE.Shape();
-  ramp.moveTo(-2.05, 0.63); ramp.lineTo(-1.5, 0.63); ramp.lineTo(-1.5, 0.655);
-  ramp.lineTo(-1.78, 0.70); ramp.lineTo(-2.05, 0.70); ramp.closePath();
-  P.add(bevExtrude(ramp, 0.10, 0.01, c), 'blued');
+  P.add(new THREE.CircleGeometry(0.045, c.seg2).rotateY(PI / 2), 'slot', [4.801, BY, 0]);
+  // crown ring
+  P.add(latheX(tubeLoop(4.64, 4.7, RB + 0.02, RB - 0.01, 0.006), S), 'bluedPlate', [0, BY, 0]);
+  // hooded front sight: bracket on the barrel, hood ring and post
+  P.add(bevExtrude(rrect(4.55, BY + RB - 0.02, 4.78, BY + RB + 0.09, 0.02), 0.07, 0.012, c), 'blued');
+  P.add(latheX(tubeLoop(4.56, 4.8, 0.075, 0.058, 0.006), c.seg2), 'blued', [0, BY + RB + 0.15, 0]);
+  P.add(new THREE.BoxGeometry(0.014, 0.09, 0.012), 'steel', [4.7, BY + RB + 0.14, 0]);
+  // rear sight / scope rail on the receiver
+  const rail = bevExtrude(rrect(-2.12, 0.78, -1.05, 0.865, 0.012), 0.16, 0.012, c);
+  P.add(rail, 'blued');
+  if (c.high) for (let i = 0; i < 9; i++) P.add(new THREE.BoxGeometry(0.03, 0.02, 0.165), 'slot', [-2.04 + i * 0.115, 0.862, 0]);
   const leaf = new THREE.Shape();
-  leaf.moveTo(-0.08, 0); leaf.lineTo(0.08, 0); leaf.lineTo(0.08, 0.1); leaf.lineTo(0.025, 0.1);
-  leaf.lineTo(0.025, 0.06); leaf.lineTo(-0.025, 0.06); leaf.lineTo(-0.025, 0.1); leaf.lineTo(-0.08, 0.1); leaf.closePath();
-  P.add(bevExtrude(leaf, 0.03, 0.005, c).rotateY(PI / 2), 'blued', [-1.95, 0.70, 0]);
-  if (c.high) P.add(cylZ(0.016, 0.13, 16), 'steelDark', [-1.95, 0.71, 0]);   // elevation screw
+  leaf.moveTo(-0.08, 0); leaf.lineTo(0.08, 0); leaf.lineTo(0.08, 0.09); leaf.lineTo(0.025, 0.09);
+  leaf.lineTo(0.025, 0.055); leaf.lineTo(-0.025, 0.055); leaf.lineTo(-0.025, 0.09); leaf.lineTo(-0.08, 0.09); leaf.closePath();
+  P.add(bevExtrude(leaf, 0.03, 0.005, c).rotateY(PI / 2), 'blued', [-1.3, 0.865, 0]);
 }
 
 function buildTube(P, c) {
-  P.axial(latheX(tubeLoop(-1.9, 4.15, 0.2, 0.17, 0.012), c.seg), 'blued');
+  P.axial(latheX(tubeLoop(-1.95, 4.62, 0.2, 0.17, 0.012), c.seg), 'blued');
   if (c.high) {
     P.axial(ringX(0.2, 0.014, c.seg), 'bluedPlate').position.x = -0.35;
-    P.axial(ringX(0.2, 0.014, c.seg), 'bluedPlate').position.x = 3.3;
+    P.axial(ringX(0.2, 0.014, c.seg), 'bluedPlate').position.x = 2.6;
+  }
+  // small hinge bracket plates on both sides of the arm's front end (black, flush with the wood side)
+  for (const s of [1, -1]) {
+    P.add(bevExtrude(rrect(2.95, 0.10, 3.27, 0.45, 0.05), 0.022, 0.008, c), 'blued', [0, 0, s * 0.178]);
+    if (c.high) P.add(cylZ(0.04, 0.012, 24), 'steelDark', [PIVOT.x, PIVOT.y, s * 0.19]);
   }
 }
 
 function buildFrontUnit(P, c) {
-  // black front block (tube + barrel pass through it) ~0.6 behind the muzzle
-  P.add(bevExtrude(rrect(3.78, 0.24, 4.22, 0.64, 0.05), 0.26, 0.03, c), 'blued');
-  // hinge cheeks reaching down on both sides of the pump arm
-  for (const s of [1, -1]) {
-    P.add(bevExtrude(rrect(3.32, 0.03, 3.86, 0.27, 0.1), 0.04, 0.01, c), 'blued', [0, 0, s * 0.13]);
-    if (c.high) P.add(cylZ(0.05, 0.012, 24), 'steelDark', [PIVOT.x, PIVOT.y, s * 0.156]);
-  }
-  P.add(latheX(tubeLoop(4.2, 4.3, 0.085, 0.05, 0.008), c.seg), 'bluedPlate', [0, BY, 0]);
-  P.add(latheX(tubeLoop(4.2, 4.3, 0.125, 0.095, 0.01), c.seg), 'bluedPlate', [0, TY, 0]);
+  // slim muzzle clamp band holding barrel + tube, plus a small black front block
+  P.add(latheX(tubeLoop(4.2, 4.31, RT + 0.025, RT - 0.01, 0.008), c.seg), 'bluedPlate', [0, TY, 0]);
+  P.add(latheX(tubeLoop(4.2, 4.31, RB + 0.025, RB - 0.01, 0.008), c.seg), 'bluedPlate', [0, BY, 0]);
+  P.add(bevExtrude(rrect(4.2, TY + 0.06, 4.31, BY - 0.06, 0.01), 0.2, 0.012, c), 'bluedPlate');
+  P.add(bevExtrude(rrect(4.4, TY - RT - 0.01, 4.62, BY + RB + 0.015, 0.045), 0.29, 0.03, c), 'blued');
 }
 
 function buildArm(P, c) {
-  // pivot-local coordinates: hinge at (0,0) at the FRONT end; slim forend extends towards -X
-  const s = new THREE.Shape();
-  s.moveTo(0.02, 0.11);
-  s.lineTo(-4.65, 0.11);
-  s.quadraticCurveTo(-4.86, 0.11, -4.88, 0.0);
-  s.quadraticCurveTo(-4.88, -0.10, -4.72, -0.118);
-  s.quadraticCurveTo(-2.4, -0.145, -0.1, -0.112);
-  s.quadraticCurveTo(0.13, -0.10, 0.13, 0.0);
-  s.quadraticCurveTo(0.13, 0.1, 0.02, 0.11);
+  // pivot-local coordinates: hinge at (0,0) at the FRONT end; wood block extends towards -X
+  const x0 = 0.24 - PIVOT.x, x1 = 3.168 - PIVOT.x, yb = WB - PIVOT.y, yt = TY - PIVOT.y;
+  const s = rrect(x0, yb, x1, yt, 0.05);
   holeCircle(s, 0, 0, 0.05);
-  P.add(smoothNormals(bevExtrude(s, 0.22, 0.04, c)), 'walnutB');
-  P.add(latheZ([[-0.115, 0.04], [-0.115, 0.055], [0.115, 0.055], [0.115, 0.04], [-0.115, 0.04]], c.seg2), 'brass');
-  // black cap at the rear end
-  const cap = new THREE.Shape();
-  cap.moveTo(-4.72, 0.112); cap.quadraticCurveTo(-4.87, 0.112, -4.895, 0.0);
-  cap.quadraticCurveTo(-4.895, -0.11, -4.72, -0.12); cap.lineTo(-4.72, 0.112);
-  P.add(bevExtrude(cap, 0.226, 0.02, c), 'rubber');
+  P.add(smoothNormals(bevExtrude(s, 0.33, 0.045, c)), 'walnutB');
+  P.add(latheZ([[-0.14, 0.04], [-0.14, 0.055], [0.14, 0.055], [0.14, 0.04], [-0.14, 0.04]], c.seg2), 'brass');
 }
 
-// Stock thickness taper: full 0.38 at the butt, slim at the wrist, a little fuller at the grip / fore-part.
+// Stock thickness taper (z): full at the butt, slimmer at the wrist, fuller again at the fore-stock.
 function stockZ(x) {
   const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
-  return 1 - 0.34 * ss(-4.4, -3.4, x) + 0.10 * ss(-3.1, -2.5, x) - 0.04 * ss(-2.4, -1.5, x);
+  return 1 - 0.20 * ss(-4.4, -3.2, x) + 0.12 * ss(-3.0, -2.3, x);
 }
 
 function buildStock(P, c) {
-  // classic sporter side profile (butt -> comb -> wrist -> pistol grip -> short fore-part under the receiver)
+  // plain classic stock: straight comb, flat butt, shallow semi-pistol grip, fore-stock to ~0.52 L
   const s = new THREE.Shape();
-  s.moveTo(-4.72, 0.50);
-  s.quadraticCurveTo(-4.72, 0.60, -4.60, 0.60);                     // heel
-  s.bezierCurveTo(-4.2, 0.56, -3.8, 0.47, -3.4, 0.39);              // gently falling comb
-  s.quadraticCurveTo(-3.1, 0.32, -2.85, 0.30);                      // wrist into receiver
-  s.lineTo(-1.65, 0.30);
-  s.quadraticCurveTo(-1.45, 0.30, -1.45, 0.20);                     // fore-part tip
-  s.quadraticCurveTo(-1.45, 0.11, -1.6, 0.11);
-  s.lineTo(-1.95, 0.10);
-  s.quadraticCurveTo(-2.12, 0.08, -2.20, 0.0);
-  s.bezierCurveTo(-2.30, -0.08, -2.40, -0.2, -2.55, -0.30);         // grip front: down and back
-  s.quadraticCurveTo(-2.62, -0.38, -2.78, -0.38);                   // grip bottom
-  s.quadraticCurveTo(-3.0, -0.38, -3.0, -0.2);                      // grip back
-  s.bezierCurveTo(-3.0, -0.05, -3.12, -0.04, -3.35, -0.07);         // wrist underside
-  s.bezierCurveTo(-3.8, -0.2, -4.3, -0.45, -4.6, -0.60);            // toe line
-  s.quadraticCurveTo(-4.72, -0.64, -4.72, -0.50);
-  s.lineTo(-4.72, 0.50);
-  let g = bevExtrude(s, 0.38, 0.09, c);
+  s.moveTo(-4.68, 0.40);
+  s.lineTo(-3.2, 0.355);                                             // straight comb, rising gently to the heel
+  s.quadraticCurveTo(-2.95, 0.345, -2.7, 0.355);                     // slim wrist: top dips just behind the receiver
+  s.quadraticCurveTo(-2.5, 0.37, -2.3, 0.40);
+  s.lineTo(0.15, 0.40);                                              // top of the fore-stock (tube centre line)
+  s.quadraticCurveTo(0.19, 0.40, 0.19, 0.36);
+  s.lineTo(0.19, WB + 0.04);
+  s.quadraticCurveTo(0.19, WB, 0.15, WB);
+  s.lineTo(-1.95, WB);                                               // straight bottom, parallel to the bore
+  s.bezierCurveTo(-2.15, WB, -2.25, -0.50, -2.5, -0.50);             // smooth concave sweep down into the shallow grip bulge
+  s.bezierCurveTo(-2.75, -0.50, -2.85, -0.38, -3.1, -0.36);          // and back up to the wrist underside
+  s.lineTo(-4.62, -0.70);                                            // straight bottom line to the toe
+  s.quadraticCurveTo(-4.8, -0.74, -4.8, -0.58);
+  s.lineTo(-4.8, 0.28);
+  s.quadraticCurveTo(-4.8, 0.40, -4.68, 0.40);
+  let g = bevExtrude(s, 0.36, 0.06, c);
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) * stockZ(pos.getX(i)));
   g = smoothNormals(g);
   P.add(g, 'walnut');
-  // subtle raised cheek-piece panel, left side only
-  const cp = new THREE.Shape();
-  cp.moveTo(-4.45, 0.50); cp.bezierCurveTo(-4.2, 0.50, -3.85, 0.44, -3.55, 0.35);
-  cp.quadraticCurveTo(-3.46, 0.30, -3.52, 0.22);
-  cp.bezierCurveTo(-3.8, 0.12, -4.2, 0.14, -4.42, 0.20);
-  cp.quadraticCurveTo(-4.52, 0.3, -4.45, 0.50);
-  const cpg = smoothNormals(bevExtrude(cp, 0.07, 0.025, c));
-  P.add(cpg, 'walnut', [0, 0, 0.185]);
-  // buttplate (black rubber) + thin white spacer line
-  const bp = new THREE.Shape();
-  bp.moveTo(-4.68, 0.60); bp.lineTo(-4.80, 0.585); bp.lineTo(-4.83, 0.5); bp.lineTo(-4.83, -0.55);
-  bp.lineTo(-4.79, -0.64); bp.lineTo(-4.70, -0.64); bp.lineTo(-4.66, -0.62); bp.closePath();
-  P.add(bevExtrude(bp, 0.40, 0.04, c), 'rubber');
-  const sp = new THREE.Shape();
-  sp.moveTo(-4.700, 0.585); sp.lineTo(-4.728, 0.585); sp.lineTo(-4.728, -0.62); sp.lineTo(-4.700, -0.62); sp.closePath();
-  P.add(bevExtrude(sp, 0.385, 0.004, c), 'white');
-  // grip cap
-  const gc = new THREE.Shape();
-  gc.moveTo(-2.57, -0.325); gc.lineTo(-2.99, -0.325);
-  gc.quadraticCurveTo(-3.0, -0.39, -2.78, -0.39); gc.quadraticCurveTo(-2.62, -0.39, -2.57, -0.325); gc.closePath();
-  P.add(bevExtrude(gc, 0.30, 0.02, c), 'rubber');
 }
 
 function buildGuard(P, c) {
-  const s = new THREE.Shape();
-  s.moveTo(-2.26, 0.14); s.lineTo(-1.45, 0.14); s.lineTo(-1.47, -0.02);
-  s.quadraticCurveTo(-1.52, -0.22, -1.72, -0.22);
-  s.lineTo(-2.0, -0.22);
-  s.quadraticCurveTo(-2.24, -0.20, -2.26, -0.02);
-  s.lineTo(-2.26, 0.14);
+  const s = rrect(-1.95, -0.45, -1.35, -0.14, 0.1);
   const h = new THREE.Path();
-  h.moveTo(-2.12, 0.06); h.lineTo(-1.63, 0.06); h.lineTo(-1.64, -0.03);
-  h.quadraticCurveTo(-1.68, -0.14, -1.78, -0.14);
-  h.lineTo(-1.98, -0.14);
-  h.quadraticCurveTo(-2.1, -0.12, -2.12, -0.02);
-  h.lineTo(-2.12, 0.06);
+  const x0 = -1.87, x1 = -1.43, y0 = -0.39, y1 = -0.2, r = 0.07;
+  h.moveTo(x0 + r, y0); h.lineTo(x1 - r, y0); h.quadraticCurveTo(x1, y0, x1, y0 + r);
+  h.lineTo(x1, y1); h.lineTo(x0, y1); h.lineTo(x0, y0 + r); h.quadraticCurveTo(x0, y0, x0 + r, y0);
   s.holes.push(h);
-  P.add(bevExtrude(s, 0.07, 0.015, c), 'blued');
+  P.add(bevExtrude(s, 0.05, 0.012, c), 'blued');
 }
 
 function buildTrigger(P, c) {
@@ -434,7 +400,7 @@ function buildTrigger(P, c) {
   s.quadraticCurveTo(-1.82, -0.1, -1.89, -0.115);
   s.quadraticCurveTo(-1.95, -0.115, -1.95, -0.05);
   s.lineTo(-1.97, 0.1); s.closePath();
-  P.add(bevExtrude(s, 0.04, 0.008, c), 'steel');
+  P.add(bevExtrude(s, 0.04, 0.008, c), 'blued');
   if (c.high) P.add(cylZ(0.016, 0.07, 14), 'steelDark', [-1.93, 0.17, 0]);
 }
 
@@ -449,7 +415,7 @@ function buildSear(P, c) {
 
 function buildBolt(P, c) {
   P.axialB(latheX([[-2.42, 0.055], [-2.42, 0.075], [-2.40, 0.085], [-1.80, 0.085], [-1.76, 0.06], [-1.76, 0], [-2.12, 0], [-2.12, 0.055], [-2.42, 0.055]], c.seg), 'steel');
-  P.add(cylZ(0.022, 0.34, c.seg2), 'steel', [-2.2, BY, -0.17]);
+  P.add(cylZ(0.022, 0.2, c.seg2), 'steel', [-2.2, BY, -0.17]);
   if (c.high) P.axialB(latheX(tubeLoop(-2.3, -2.26, 0.09, 0.06, 0.004), c.seg), 'steelDark');
 }
 
@@ -460,7 +426,7 @@ function buildBoltKnob(P, c) {
     const u = 0.03 + (0.14 * i) / n;
     pts.push([u, 0.065 * Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.1) / 0.07, 2)))]);
   }
-  P.add(latheNZ(pts, c.seg), 'blued', [-2.2, BY, -0.3]);
+  P.add(latheNZ(pts, c.seg), 'blued', [-2.2, BY, -0.27]);
 }
 
 function buildBoltSpring(P, c) {
@@ -534,7 +500,7 @@ function buildSeal(P, c) {
     [2.2, 0.036], [2.2, 0.10], [2.12, 0.14], [2.0, 0.15]], c.seg), 'orange');
 }
 function buildUnderlever(P, c) {
-  const A = new THREE.Vector2(3.20, 0.15), B = new THREE.Vector2(3.99, TY);
+  const A = new THREE.Vector2(2.70, 0.15), B = new THREE.Vector2(3.04, TY);
   const len = A.distanceTo(B), ang = Math.atan2(B.y - A.y, B.x - A.x), r = 0.04;
   const s = new THREE.Shape();
   s.moveTo(0, -r); s.lineTo(len, -r); s.absarc(len, 0, r, -PI / 2, PI / 2, false);
@@ -543,46 +509,46 @@ function buildUnderlever(P, c) {
   P.add(bevExtrude(s, 0.04, 0.008, c).rotateZ(ang), 'steel', [A.x, A.y, 0]);
 }
 function buildHingePin(P, c) {
-  P.add(latheZ([[-0.28, 0], [-0.28, 0.06], [-0.24, 0.06], [-0.24, 0.04], [0.22, 0.04], [0.22, 0.03], [0.25, 0.03], [0.25, 0.04], [0.28, 0.04], [0.28, 0]], c.seg2), 'steel', [PIVOT.x, PIVOT.y, 0]);
+  P.add(latheZ([[-0.215, 0], [-0.215, 0.05], [-0.19, 0.05], [-0.19, 0.035], [0.215, 0.035], [0.215, 0]], c.seg2), 'steel', [PIVOT.x, PIVOT.y, 0]);
 }
 function buildCirclip(P, c) {
-  P.add(new THREE.TorusGeometry(0.045, 0.011, 8, c.high ? 32 : 14, PI * 1.75).rotateZ(0.5), 'steelDark', [PIVOT.x, PIVOT.y, 0.235]);
+  P.add(new THREE.TorusGeometry(0.045, 0.011, 8, c.high ? 32 : 14, PI * 1.75).rotateZ(0.5), 'steelDark', [PIVOT.x, PIVOT.y, 0.205]);
 }
 function buildConnPin(P, c) {
-  P.add(latheZ([[-0.17, 0], [-0.17, 0.03], [0.14, 0.03], [0.14, 0.045], [0.17, 0.045], [0.17, 0]], c.seg2), 'steel', [3.20, 0.15, 0]);
+  P.add(latheZ([[-0.15, 0], [-0.15, 0.03], [0.12, 0.03], [0.12, 0.045], [0.15, 0.045], [0.15, 0]], c.seg2), 'steel', [2.70, 0.15, 0]);
 }
 function buildFrontPin(P, c) {
-  P.add(latheZ(tubeLoop(-0.17, 0.17, 0.03, 0.018, 0.004), c.seg2), 'steel', [4.0, TY, 0]);
+  P.add(latheZ(tubeLoop(-0.2, 0.2, 0.034, 0.02, 0.004), c.seg2), 'steel', [3.19, 0.37, 0]);
 }
 function buildGuardScrew(P, c) {
   // crosshead screw seen inside the guard loop, in front of the trigger; head below, shank up into the receiver
   const pts = [[-0.045, 0], [-0.045, 0.04], [-0.035, 0.058], [-0.01, 0.062], [0, 0.05], [0, 0.028], [0.26, 0.028], [0.26, 0]];
-  P.add(latheY(pts, c.seg2), 'steel', [-1.7, 0.105, 0]);
+  P.add(latheY(pts, c.seg2), 'steel', [-1.5, -0.16, 0]);
   if (c.high) {
-    P.add(new THREE.BoxGeometry(0.07, 0.006, 0.012), 'slot', [-1.7, 0.06, 0]);
-    P.add(new THREE.BoxGeometry(0.012, 0.006, 0.07), 'slot', [-1.7, 0.06, 0]);
+    P.add(new THREE.BoxGeometry(0.07, 0.006, 0.012), 'slot', [-1.5, -0.206, 0]);
+    P.add(new THREE.BoxGeometry(0.012, 0.006, 0.07), 'slot', [-1.5, -0.206, 0]);
   }
 }
 function buildCollar(P, c) {
-  P.add(latheY(tubeLoop(-0.16, -0.08, 0.07, 0.03, 0.01), c.seg), 'brass', [-1.5, 0.26, 0]);
+  P.add(latheY(tubeLoop(-0.16, -0.08, 0.07, 0.03, 0.01), c.seg), 'brass', [-1.15, 0.26, 0]);
 }
 function buildStud(P, c) {
-  P.add(latheY(threadPts(-0.1, 0.14, 0.03, 0.006, 0.03, c.high), c.seg2), 'steel', [-1.5, 0.20, 0]);
+  P.add(latheY(threadPts(-0.1, 0.14, 0.03, 0.006, 0.03, c.high), c.seg2), 'steel', [-1.15, 0.20, 0]);
 }
 function buildGrub(P, c) {
-  P.add(latheY(threadPts(-0.06, 0.10, 0.035, 0.007, 0.028, c.high), c.seg2), 'steelDark', [-2.6, 0.36, 0]);
-  if (c.high) P.add(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 6), 'slot', [-2.6, 0.302, 0]);
+  P.add(latheY(threadPts(-0.06, 0.10, 0.035, 0.007, 0.028, c.high), c.seg2), 'steelDark', [-2.0, 0.20, 0]);
+  if (c.high) P.add(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 6), 'slot', [-2.0, 0.142, 0]);
 }
 function buildSquareNut(P, c) {
   const s = rrect(-0.08, -0.08, 0.08, 0.08, 0.008);
   holeCircle(s, 0, 0, 0.036);
-  P.add(bevExtrude(s, 0.05, 0.006, c).rotateX(-PI / 2), 'steel', [-2.6, 0.365, 0]);
+  P.add(bevExtrude(s, 0.05, 0.006, c).rotateX(-PI / 2), 'steel', [-2.0, 0.205, 0]);
 }
 function buildSpacerWasher(P, c) {
-  P.add(latheY(tubeLoop(-0.04, 0.0, 0.085, 0.038, 0.004), c.seg), 'brassDull', [-2.6, 0.34, 0]);
+  P.add(latheY(tubeLoop(-0.04, 0.0, 0.085, 0.038, 0.004), c.seg), 'brassDull', [-2.0, 0.18, 0]);
 }
 function buildORingBreech(P, c) { P.add(ringX(0.1, 0.012, c.seg), 'rubber', [-1.52, TY, 0]); }
-function buildORingPort(P, c) { P.add(ringY(0.03, 0.008, c.seg2), 'rubber', [-1.0, 0.5, 0]); }
+function buildORingPort(P, c) { P.add(ringY(0.03, 0.008, c.seg2), 'rubber', [-1.3, 0.52, 0]); }
 
 /* ------------------------------------------------------------------ */
 /* Part table                                                          */
@@ -596,76 +562,76 @@ const PART_DEFS = [
   { id: 'circlip', name: 'Circlip', nameEn: 'Circlip', group: 'pompa', order: 3, build: buildCirclip,
     desc: 'Cincin pengunci yang menahan pin engsel agar tidak lepas.', explode: [1.35, -0.4, 0.9] },
   { id: 'front-unit', name: 'Unit Depan', nameEn: 'Front unit', group: 'luar', order: 4, build: buildFrontUnit,
-    desc: 'Blok depan yang menyatukan laras dan tabung kompresi serta menjadi engsel tuas.', explode: [1.2, 0, 0] },
+    desc: 'Klem dan blok kecil di moncong yang menyatukan laras dan tabung kompresi.', explode: [1.0, 0, 0] },
   { id: 'pump-arm', name: 'Tuas Pompa', nameEn: 'Pump arm (forend)', group: 'pompa', order: 4, build: buildArm, pivot: true,
     desc: 'Kayu walnut yang diayun turun untuk memompa udara ke tabung kompresi.', explode: [0.3, -1.3, 0] },
   { id: 'conn-pin', name: 'Pin Penghubung', nameEn: 'Connecting pin', group: 'pompa', order: 5, build: buildConnPin,
     desc: 'Menyambung tuas pompa dengan underlever.', explode: [0, -0.95, 0.3] },
   { id: 'underlever', name: 'Underlever', nameEn: 'Underlever link', group: 'pompa', order: 5, build: buildUnderlever,
     desc: 'Batang penghubung yang meneruskan gerak tuas ke batang piston.', explode: [0, -0.6, 0] },
-  { id: 'pump-rod', name: 'Batang Piston Pompa', nameEn: 'Pump rod, hinge end & lock nuts', group: 'pompa', order: 6, build: buildRod, row: 'A',
+  { id: 'pump-rod', shift: [-0.95,0], name: 'Batang Piston Pompa', nameEn: 'Pump rod, hinge end & lock nuts', group: 'pompa', order: 6, build: buildRod, row: 'A',
     desc: 'Batang baja dengan ujung engsel kuningan dan mur pengunci; mendorong kepala pompa.' },
-  { id: 'pump-seal', name: 'Seal Kepala Pompa', nameEn: 'Pump head seal (parachute)', group: 'pompa', order: 7, build: buildSeal, row: 'A',
+  { id: 'pump-seal', shift: [-0.95,0], name: 'Seal Kepala Pompa', nameEn: 'Pump head seal (parachute)', group: 'pompa', order: 7, build: buildSeal, row: 'A',
     desc: 'Seal oranye berbentuk parasut yang menahan udara saat dikompresi.' },
   { id: 'guard-screw', name: 'Sekrup Pelindung Pelatuk', nameEn: 'Trigger-guard crosshead screw', group: 'luar', order: 8, build: buildGuardScrew,
-    desc: 'Sekrup kepala silang yang memegang pelindung pelatuk.', explode: [0, -0.45, 0] },
+    desc: 'Sekrup kepala silang yang memegang pelindung pelatuk.', explode: [0.6, -1.7, 0] },
   { id: 'stock', name: 'Popor', nameEn: 'Stock with buttplate', group: 'luar', order: 8, build: buildStock,
-    desc: 'Popor kayu walnut berpegangan pistol dengan bantalan karet hitam.', explode: [-1.6, 0, 0] },
-  { id: 'trigger-guard', name: 'Pelindung Pelatuk', nameEn: 'Trigger guard', group: 'pemicu', order: 9, build: buildGuard,
-    desc: 'Lengkung baja yang melindungi pelatuk dari sentuhan tak sengaja.', explode: [0.1, -1.0, 0] },
+    desc: 'Popor kayu polos berpegangan pistol landai, menyatu dengan kayu depan di bawah receiver dan tabung.', explode: [-1.5, -0.2, 0] },
+  { id: 'trigger-guard', shift: [0.2,-0.07], name: 'Pelindung Pelatuk', nameEn: 'Trigger guard', group: 'pemicu', order: 9, build: buildGuard,
+    desc: 'Lengkung baja yang melindungi pelatuk dari sentuhan tak sengaja.', explode: [-0.1, -1.1, 0] },
   { id: 'brass-collar', name: 'Kerah Kuningan', nameEn: 'Brass collar', group: 'luar', order: 10, build: buildCollar,
-    desc: 'Kerah kuningan di depan pelatuk, dudukan baut berulir.', explode: [0, -0.5, 0] },
+    desc: 'Kerah kuningan di depan pelatuk, dudukan baut berulir.', explode: [0.5, -2.0, 0] },
   { id: 'threaded-stud', name: 'Baut Berulir', nameEn: 'Threaded stud', group: 'luar', order: 10, build: buildStud,
-    desc: 'Baut berulir yang menahan kerah dan pelindung pelatuk.', explode: [0, -0.85, 0] },
+    desc: 'Baut berulir yang menahan kerah dan pelindung pelatuk.', explode: [0.8, -2.1, 0] },
   { id: 'grub-screw', name: 'Sekrup Grub', nameEn: 'Grub screw', group: 'luar', order: 11, build: buildGrub,
-    desc: 'Sekrup tanpa kepala yang mengunci tabung kompresi pada receiver.', explode: [0, -0.9, 0] },
+    desc: 'Sekrup tanpa kepala yang mengunci tabung kompresi pada receiver.', explode: [-0.5, -1.9, 0] },
   { id: 'square-nut', name: 'Mur Kotak', nameEn: 'Square nut', group: 'luar', order: 11, build: buildSquareNut,
-    desc: 'Mur persegi pengunci sekrup grub.', explode: [0, -0.55, 0] },
+    desc: 'Mur persegi pengunci sekrup grub.', explode: [-0.5, -1.55, 0] },
   { id: 'spacer-washer', name: 'Spacer', nameEn: 'Spacer washer', group: 'luar', order: 11, build: buildSpacerWasher,
-    desc: 'Cincin pengatur jarak di bawah mur kotak.', explode: [0, -0.25, 0] },
+    desc: 'Cincin pengatur jarak di bawah mur kotak.', explode: [-0.5, -1.7, 0] },
   { id: 'compression-tube', name: 'Tabung Kompresi', nameEn: 'Compression tube', group: 'pompa', order: 12, build: buildTube,
     desc: 'Tabung baja tempat udara dikompresi oleh kepala pompa.', explode: [0, 0.9, 0] },
   { id: 'oring-breech', name: 'O-ring Breech', nameEn: 'Breech O-ring', group: 'katup', order: 12, build: buildORingBreech,
     desc: 'Karet penyegel antara tabung dan breech.', explode: [-0.7, 0.9, 0] },
   { id: 'oring-port', name: 'O-ring Lubang Transfer', nameEn: 'Transfer port O-ring', group: 'katup', order: 12, build: buildORingPort,
     desc: 'Menyegel lubang transfer udara menuju breech laras.', explode: [0, 1.35, 0] },
-  { id: 'valve-back-guide', name: 'Pemandu Belakang Katup Buang', nameEn: 'Exhaust valve back guide', group: 'katup', order: 13, build: buildBackGuide, row: 'A',
+  { id: 'valve-back-guide', shift: [-0.35,0], name: 'Pemandu Belakang Katup Buang', nameEn: 'Exhaust valve back guide', group: 'katup', order: 13, build: buildBackGuide, row: 'A',
     desc: 'Pemandu di belakang katup tempat sear menahan pin penembak.' },
-  { id: 'exhaust-spring', name: 'Pegas Katup Buang', nameEn: 'Exhaust valve spring', group: 'katup', order: 14, build: buildExhaustSpring, row: 'A',
+  { id: 'exhaust-spring', shift: [-0.35,0], name: 'Pegas Katup Buang', nameEn: 'Exhaust valve spring', group: 'katup', order: 14, build: buildExhaustSpring, row: 'A',
     desc: 'Pegas heliks yang menutup katup buang.' },
-  { id: 'spacer-sleeve', name: 'Selongsong Spacer', nameEn: 'Spacer sleeve', group: 'katup', order: 14, build: buildSleeve, row: 'A',
+  { id: 'spacer-sleeve', shift: [-0.35,0], name: 'Selongsong Spacer', nameEn: 'Spacer sleeve', group: 'katup', order: 14, build: buildSleeve, row: 'A',
     desc: 'Selongsong yang mengatur jarak dan memandu pegas.' },
-  { id: 'bumper', name: 'Bumper', nameEn: 'Bumper', group: 'katup', order: 14, build: buildBumper, row: 'A',
+  { id: 'bumper', shift: [-0.35,0], name: 'Bumper', nameEn: 'Bumper', group: 'katup', order: 14, build: buildBumper, row: 'A',
     desc: 'Peredam karet di ujung gerak katup buang.' },
-  { id: 'air-chamber', name: 'Ruang Udara Kuningan', nameEn: 'Brass air chamber', group: 'katup', order: 15, build: buildAirChamber, row: 'A',
+  { id: 'air-chamber', shift: [-0.35,0], name: 'Ruang Udara Kuningan', nameEn: 'Brass air chamber', group: 'katup', order: 15, build: buildAirChamber, row: 'A',
     desc: 'Ruang kuningan tempat udara bertekanan ditampung sebelum ditembakkan.' },
-  { id: 'valve-guide-block', name: 'Blok Pemandu Katup', nameEn: 'Brass valve guide block', group: 'katup', order: 15, build: buildGuideBlock, row: 'A',
+  { id: 'valve-guide-block', shift: [-0.35,0], name: 'Blok Pemandu Katup', nameEn: 'Brass valve guide block', group: 'katup', order: 15, build: buildGuideBlock, row: 'A',
     desc: 'Blok kuningan yang mengarahkan aliran udara dan menampung bola katup.' },
-  { id: 'oring-chamber', name: 'O-ring Ruang Udara', nameEn: 'Air chamber O-ring', group: 'katup', order: 15, build: buildChamberORing, row: 'A',
+  { id: 'oring-chamber', shift: [-0.35,0], name: 'O-ring Ruang Udara', nameEn: 'Air chamber O-ring', group: 'katup', order: 15, build: buildChamberORing, row: 'A',
     desc: 'Karet penyegel pada ruang udara kuningan.' },
-  { id: 'firing-pin', name: 'Pin Penembak', nameEn: 'Firing pin', group: 'pemicu', order: 16, build: buildFiringPin, row: 'A',
+  { id: 'firing-pin', shift: [-0.35,0], name: 'Pin Penembak', nameEn: 'Firing pin', group: 'pemicu', order: 16, build: buildFiringPin, row: 'A',
     desc: 'Batang baja yang membuka katup buang saat sear dilepas.' },
-  { id: 'pin-collar', name: 'Kerah Kecil', nameEn: 'Small collar', group: 'pemicu', order: 16, build: buildPinCollar, row: 'A',
+  { id: 'pin-collar', shift: [-0.35,0], name: 'Kerah Kecil', nameEn: 'Small collar', group: 'pemicu', order: 16, build: buildPinCollar, row: 'A',
     desc: 'Kerah kuningan kecil pemandu pin penembak.' },
-  { id: 'oring-pin', name: 'O-ring Pin Penembak', nameEn: 'Firing pin O-ring', group: 'pemicu', order: 16, build: buildPinORing, row: 'A',
+  { id: 'oring-pin', shift: [-0.35,0], name: 'O-ring Pin Penembak', nameEn: 'Firing pin O-ring', group: 'pemicu', order: 16, build: buildPinORing, row: 'A',
     desc: 'Karet penyegel di sekeliling pin penembak.' },
-  { id: 'inlet-ball', name: 'Bola Katup Masuk', nameEn: 'Inlet ball', group: 'katup', order: 17, build: buildInletBall, row: 'A',
+  { id: 'inlet-ball', shift: [-0.35,0], name: 'Bola Katup Masuk', nameEn: 'Inlet ball', group: 'katup', order: 17, build: buildInletBall, row: 'A',
     desc: 'Bola baja katup satu arah: udara masuk dari pompa, tertahan saat menembak.' },
-  { id: 'inlet-spring', name: 'Pegas Katup Masuk', nameEn: 'Inlet spring', group: 'katup', order: 17, build: buildInletSpring, row: 'A',
+  { id: 'inlet-spring', shift: [-0.35,0], name: 'Pegas Katup Masuk', nameEn: 'Inlet spring', group: 'katup', order: 17, build: buildInletSpring, row: 'A',
     desc: 'Pegas kecil yang menekan bola katup masuk.' },
-  { id: 'delrin-seat', name: 'Dudukan Delrin', nameEn: 'Delrin inlet seat', group: 'katup', order: 17, build: buildSeat, row: 'A',
+  { id: 'delrin-seat', shift: [-0.35,0], name: 'Dudukan Delrin', nameEn: 'Delrin inlet seat', group: 'katup', order: 17, build: buildSeat, row: 'A',
     desc: 'Dudukan putih lunak tempat bola menutup rapat.' },
-  { id: 'slotted-collar', name: 'Kerah Beralur', nameEn: 'Slotted brass collar', group: 'katup', order: 17, build: buildSlottedCollar, row: 'A',
+  { id: 'slotted-collar', shift: [-0.35,0], name: 'Kerah Beralur', nameEn: 'Slotted brass collar', group: 'katup', order: 17, build: buildSlottedCollar, row: 'A',
     desc: 'Kerah kuningan beralur yang mengunci dudukan delrin.' },
-  { id: 'trigger', name: 'Pelatuk', nameEn: 'Trigger', group: 'pemicu', order: 18, build: buildTrigger,
-    desc: 'Ditarik jari untuk menggerakkan sear.', explode: [-0.55, -1.0, 0] },
-  { id: 'sear', name: 'Sear', nameEn: 'Sear', group: 'pemicu', order: 18, build: buildSear,
-    desc: 'Pengait yang menahan pin penembak sampai pelatuk ditarik.', explode: [-1.0, -1.35, 0] },
-  { id: 'bolt', name: 'Bolt', nameEn: 'Bolt', group: 'pemicu', order: 19, build: buildBolt,
+  { id: 'trigger', shift: [0.45,-0.22], name: 'Pelatuk', nameEn: 'Trigger', group: 'pemicu', order: 18, build: buildTrigger,
+    desc: 'Ditarik jari untuk menggerakkan sear.', explode: [0.6, -1.0, 0] },
+  { id: 'sear', shift: [0.35,0.12], name: 'Sear', nameEn: 'Sear', group: 'pemicu', order: 18, build: buildSear,
+    desc: 'Pengait yang menahan pin penembak sampai pelatuk ditarik.', explode: [-1.4, -1.85, 0] },
+  { id: 'bolt', shift: [0.4,0], name: 'Bolt', nameEn: 'Bolt', group: 'pemicu', order: 19, build: buildBolt,
     desc: 'Dibuka untuk memasukkan peluru ke breech, lalu ditutup.', explode: [-1.3, 1.05, 0] },
-  { id: 'bolt-spring', name: 'Pegas Bolt', nameEn: 'Bolt spring', group: 'pemicu', order: 19, build: buildBoltSpring,
+  { id: 'bolt-spring', shift: [0.4,0], name: 'Pegas Bolt', nameEn: 'Bolt spring', group: 'pemicu', order: 19, build: buildBoltSpring,
     desc: 'Pegas yang mengembalikan dan menahan bolt.', explode: [-1.3, 1.75, 0] },
-  { id: 'bolt-knob', name: 'Knob Bolt', nameEn: 'Bolt knob', group: 'pemicu', order: 19, build: buildBoltKnob,
+  { id: 'bolt-knob', shift: [0.4,0], name: 'Knob Bolt', nameEn: 'Bolt knob', group: 'pemicu', order: 19, build: buildBoltKnob,
     desc: 'Gagang bulat di sisi kanan untuk menarik bolt.', explode: [-1.3, 0.55, 0] },
   { id: 'barrel', name: 'Laras & Pejera', nameEn: 'Barrel with muzzle and sights', group: 'laras', order: 20, build: buildBarrel,
     desc: 'Laras baja biru dengan cincin moncong, pejera depan berkap dan pejera belakang.', explode: [0, 1.8, 0] },
@@ -694,6 +660,7 @@ export function buildRifle(opts = {}) {
   for (const def of PART_DEFS) {
     const P = new PartBuilder(def.id, ctx);
     def.build(P, ctx);
+    if (def.shift) P.group.position.set(def.shift[0], def.shift[1], 0);
     const obj = new THREE.Group();
     obj.name = def.id;
     obj.add(P.group);
