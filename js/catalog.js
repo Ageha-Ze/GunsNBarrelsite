@@ -46,8 +46,8 @@ export const CATALOG = [
   { id: 'jawara-gr12', img: 'img/cut/jawara-gr12.webp', name: 'Jawara GR12', category: 'Peluru', detail: '', price: 85000 },
   { id: 'sd-field-line', img: 'img/cut/sd-field-line.webp', name: 'SD Field Line', category: 'Peluru', detail: '', price: 7000 },
   { id: 'rocket', img: 'img/cut/rocket.webp', name: 'Rocket', category: 'Peluru', detail: '', price: 90000 },
-  { id: 'canon-hercules', img: 'img/cut/07.webp', name: 'Canon Hercules', category: 'Peluru', detail: '', price: 92000 },
-  { id: 'canon-dome', img: 'img/cut/09.webp', name: 'Canon Dome', category: 'Peluru', detail: '', price: 92000 },
+  { id: 'canon-hercules', img: 'img/cut/canon-hercules.webp', name: 'Canon Hercules', category: 'Peluru', detail: '', price: 92000 },
+  { id: 'canon-dome', img: 'img/cut/canon-dome.webp', name: 'Canon Dome', category: 'Peluru', detail: '', price: 92000 },
   { id: 'sumo', img: 'img/cut/sumo.webp', name: 'Sumo', category: 'Peluru', detail: '', price: 89000 },
   { id: 'greyhound', img: 'img/cut/greyhound.webp', name: 'Greyhound', category: 'Peluru', detail: '', price: 96000 },
 
