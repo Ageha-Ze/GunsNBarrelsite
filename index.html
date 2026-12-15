@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guns N' Barrel — Airgun Seeker</title>
+<meta name="claude:search" content="Guns N' Barrel — Airgun Seeker: situs katalog gelap berbasis 3D untuk senapan angin, peluru, dan teleskop, lengkap dengan daftar harga. Ada tur gulir per kategori dan animasi interaktif tampilan terurai: senapan angin pompa multi-pump dibongkar dan dipasang kembali dengan bagian-bagian berlabel. Semua gambar digambar langsung di browser dengan three.js.">
+<meta name="description" content="Guns N' Barrel — Airgun Seeker. Katalog senapan angin, peluru, dan teleskop dengan tur gulir 3D.">
+<link rel="icon" href="img/logo-160.png" type="image/png">
+<link rel="preload" as="image" href="img/logo-512.webp">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/showcase.css">
+<script type="importmap">{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div id="loader" class="loader" role="status" aria-live="polite">
+  <div class="loader-inner">
+    <img class="loader-logo" src="img/logo-512.webp" width="512" height="512" alt="Guns N' Barrel — Airgun Seeker">
+    <div class="loader-pct" id="loader-pct">Memuat 0%</div>
+    <div class="loader-bar"><i id="loader-bar"></i></div>
+  </div>
+</div>
+
+<a class="skip" href="#katalog">Lewati ke katalog</a>
+<header class="nav" id="nav">
+  <a class="wordmark" href="#top"><img src="img/logo-160.png" width="40" height="40" alt=""><span><b data-brand>Guns N' Barrel</b><small data-sub>Airgun Seeker</small></span></a>
+  <nav aria-label="Navigasi utama">
+    <a href="#katalog">Katalog</a>
+    <a href="#murah-oke"><span class="long">Murah tapi oke</span><span class="short">Murah oke</span></a>
+    <a href="#kontak">Kontak</a>
+  </nav>
+</header>
+
+<div class="progress" aria-hidden="true"><i id="progress"></i></div>
+<div class="counter" aria-live="polite"><span id="visited">Dilihat 0 dari 4</span></div>
+
+<main>
+  <section class="hero" id="top">
+    <div class="hero-stage">
+      <div class="hero-canvas" id="hero-canvas" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <div class="hl hl-1"><img class="hero-logo" src="img/logo-512.webp" width="512" height="512" alt="">
+          <h1 class="sr-only"><span data-brand>Guns N' Barrel</span> — <span data-sub>Airgun Seeker</span></h1>
+          <p class="eyebrow" data-sub>Airgun Seeker</p></div>
+        <p class="hl hl-2 pitch">Senapan angin, peluru, teleskop.</p>
+        <p class="hl hl-3 pitch pitch2">Pilihan yang sudah kami coba sendiri.</p>
+        <div class="hl hl-4 cta-row">
+          <a class="btn btn-primary" href="#tur-senapan">Gulir untuk tur</a>
+          <a class="btn" href="#katalog">Lihat semua katalog</a>
+        </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true">gulir</div>
+    </div>
+  </section>
+
+  <div id="tour-a"></div>
+
+  <section class="tour murah" id="murah-oke" data-tour data-tourname="Barang murah tapi oke punya">
+    <div class="murah-head">
+      <div class="reveal">
+        <p class="idx">_02_</p>
+        <h2>Barang murah tapi oke punya</h2>
+        <p class="tagline">Mekanik sederhana → gampang dirawat</p>
+        <p class="desc">Sharp Innova adalah senapan angin pompa buatan Jepang. Mekaniknya sederhana, gampang dirawat, dan suku cadangnya mudah dicari. Geser, putar, dan bongkar modelnya di bawah — semua bagian berlabel.</p>
+      </div>
+      <div class="reveal sharp-list" id="sharp-list"></div>
+      <div class="reveal sharp-gallery" id="sharp-gallery"></div>
+    </div>
+    <div id="showcase-scrolly"></div>
+    <p class="next-wrap wrap-pad"><a class="next" href="#tur-peluru">Berikutnya: Peluru &rarr;</a></p>
+  </section>
+
+  <div id="tour-b"></div>
+
+  <section class="etalase" id="etalase">
+    <div class="wrap">
+      <p class="idx">_etalase_</p>
+      <h2>Etalase kami</h2>
+      <p class="desc">Sebagian barang yang dipajang di toko.</p>
+      <div class="etalase-grid" id="etalase-grid"></div>
+    </div>
+  </section>
+
+  <section class="listing" id="katalog">
+    <div class="wrap">
+      <p class="idx">_katalog_</p>
+      <h2>Semua katalog</h2>
+      <div class="chips" id="chips" role="group" aria-label="Saring kategori"></div>
+      <div id="list-groups"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" id="kontak">
+  <div class="wrap">
+    <h2>Tanya, pesan, atau mampir</h2>
+    <p class="muted">Harga dan stok bisa berubah — tanya dulu lewat salah satu kontak di bawah.</p>
+    <ul class="contacts" id="contacts"></ul>
+    <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+    <div class="cta-row">
+      <a class="btn" href="#top">Kembali ke atas</a>
+      <a class="btn btn-primary" href="#katalog">Lihat katalog</a>
+    </div>
+    <p class="credit">Guns N' Barrel — Airgun Seeker. Digambar langsung di browser dengan three.js — tanpa foto, tanpa model 3D.</p>
+  </div>
+</footer>
+<noscript><p style="padding:16px">Situs ini memerlukan JavaScript untuk menampilkan katalog dan animasi 3D.</p></noscript>
+</body>
+</html>
