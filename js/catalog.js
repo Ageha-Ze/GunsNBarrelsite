@@ -32,7 +32,6 @@ export const CATALOG = [
   { id: 'canon-long-bold-747l', img: 'img/cut/21.webp', name: 'Canon Long Bold 747-L', category: 'Senapan', detail: 'Kaliber 4.5 mm', price: 1435000 },
   { id: 'canon-lightning-802', img: 'img/cut/20.webp', name: "Canon Lightning 802 Precizion P'1000 Silencer / L802 HPLR", category: 'Senapan', detail: 'Kaliber 4.5 mm', price: 1450000 },
   { id: 'sharp-innova-truglo', img: 'img/cut/10.webp', name: 'Sharp Innova Truglo', category: 'Senapan', detail: 'Senapan pompa', price: 950000, sharp: true },
-  { id: 'sharp-innova-tiger', img: 'img/cut/12.webp', name: 'Sharp Innova Tiger', category: 'Senapan', detail: 'Senapan pompa', price: 685000, sharp: true },
   { id: 'sharp-innova-short-kayu', img: 'img/cut/sharp-innova-short-kayu.webp', name: 'Sharp Innova Short Kayu', category: 'Senapan', detail: 'Senapan pompa, popor kayu', price: 685000, sharp: true },
   { id: 'sharp-innova-tiger-truglo', img: 'img/cut/sharp-innova-tiger-truglo.webp', name: 'Sharp Innova Tiger Truglo', category: 'Senapan', detail: 'Senapan pompa', price: 1000000, sharp: true },
   { id: 'sharp-innova-tiger-r8-truglo', img: 'img/cut/sharp-tiger-r8.webp', name: 'Sharp Innova Tiger Long Barrel R8 Truglo', category: 'Senapan', detail: 'Senapan pompa, laras panjang', price: 1000000, sharp: true },
