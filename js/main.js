@@ -84,7 +84,7 @@ function sectionHTML(cat, flip) {
         <h3>${esc(i.name)}</h3>
         ${i.detail ? `<span class="detail">${esc(i.detail)}</span>` : ''}
         <span class="price">${esc(rupiah(i.price))}</span>
-        <a class="btn" href="${esc(SITE.whatsapp)}" aria-label="Tanya ${esc(i.name)} via WhatsApp">Tanya</a></li>`).join('')}</ul>
+        <a class="btn" href="${esc(SITE.whatsapp + "?text=" + encodeURIComponent("Halo Guns N' Barrel, mau tanya " + i.name))}" aria-label="Tanya ${esc(i.name)} via WhatsApp">Tanya</a></li>`).join('')}</ul>
     </div>
     <p class="next-wrap"><a class="next" href="${esc(nx[0])}">Berikutnya: ${esc(nx[1])} &rarr;</a></p>
   </section>`;
@@ -116,7 +116,7 @@ function renderAll() {
   const cats = CATEGORIES.map((c) => c.id);
   if (chips) chips.innerHTML = ['Semua', ...cats].map((c, i) => `<button class="chip" type="button" data-f="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join('');
   if (groups) groups.innerHTML = cats.map((c) => `<div class="group" data-cat="${esc(c)}"><h3>${esc(c)}</h3><ul class="rows">${
-    CATALOG.filter((i) => i.category === c).map((i) => `<li class="lrow"><span class="th">${media(i)}</span><span class="nm">${esc(i.name)}</span><span class="dt">${esc(i.detail || c)}</span><span class="price">${esc(rupiah(i.price))}</span><a class="ask" href="${esc(SITE.whatsapp)}" aria-label="Tanya ${esc(i.name)} via WhatsApp">Tanya</a></li>`).join('')
+    CATALOG.filter((i) => i.category === c).map((i) => `<li class="lrow"><span class="th">${media(i)}</span><span class="nm">${esc(i.name)}</span><span class="dt">${esc(i.detail || c)}</span><span class="price">${esc(rupiah(i.price))}</span><a class="ask" href="${esc(SITE.whatsapp + "?text=" + encodeURIComponent("Halo Guns N' Barrel, mau tanya " + i.name))}" aria-label="Tanya ${esc(i.name)} via WhatsApp">Tanya</a></li>`).join('')
   }</ul></div>`).join('');
   if (chips) chips.addEventListener('click', (e) => {
     const btn = e.target.closest('.chip'); if (!btn) return;
