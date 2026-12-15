@@ -152,14 +152,6 @@ document.addEventListener('error', (e) => {
 }, true);
 
 function setupObservers() {
-  const N = document.querySelectorAll('[data-tour]').length;
-  const seen = new Set(), out = $('#visited');
-  if (out) out.textContent = 'Dilihat 0 dari ' + N;
-  const tio = new IntersectionObserver((es) => {
-    es.forEach((e) => { if (e.isIntersecting) seen.add(e.target.dataset.tourname || e.target.id); });
-    if (out) out.textContent = 'Dilihat ' + seen.size + ' dari ' + N;
-  }, { threshold: 0, rootMargin: '-45% 0px -45% 0px' });
-  document.querySelectorAll('[data-tour]').forEach((s) => tio.observe(s));
   if (!reduce && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('js-reveal');
     const rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: 0.12 });

@@ -28,7 +28,7 @@ export const CATEGORIES = [
 
 // price: rupiah (angka) atau null = "Tanya harga". sharp: true = varian Sharp Innova.
 export const CATALOG = [
-  { id: 'canon-long-super-737l', img: 'img/cut/14.webp', name: 'Canon Long Super 737-L', category: 'Senapan', detail: 'Kaliber 4.5 mm', price: 1400000 },
+  { id: 'canon-long-super-737l', img: 'img/cut/canon-long-super-737-l.webp', name: 'Canon Long Super 737-L', category: 'Senapan', detail: 'Kaliber 4.5 mm', price: 1400000 },
   { id: 'canon-long-bold-747l', img: 'img/cut/21.webp', name: 'Canon Long Bold 747-L', category: 'Senapan', detail: 'Kaliber 4.5 mm', price: 1435000 },
   { id: 'canon-lightning-802', img: 'img/cut/20.webp', name: "Canon Lightning 802 Precizion P'1000 Silencer / L802 HPLR", category: 'Senapan', detail: 'Kaliber 4.5 mm', price: 1450000 },
   { id: 'sharp-innova-truglo', img: 'img/cut/10.webp', name: 'Sharp Innova Truglo', category: 'Senapan', detail: 'Senapan pompa', price: 950000, sharp: true },
