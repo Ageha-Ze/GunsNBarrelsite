@@ -1,6 +1,6 @@
-// Section edukasi "Ngulik Airgun": tab topik, kamus kilat, kuis.
+// Section edukasi "Ngulik Airgun": tab topik dan kamus kilat.
 // Isi ditulis sendiri berdasarkan modul belajar pemilik. Bukan nasihat hukum.
-import { SITE } from './catalog.js?v=20261216b';
+import { SITE } from './catalog.js?v=20261216f';
 
 const TOPICS = [
   {
@@ -110,6 +110,93 @@ const TOPICS = [
     ],
   },
   {
+    id: 'gear', label: 'Perlengkapan', title: 'Perlengkapan: beli bertahap, jangan kalap',
+    lead: 'Hari pertama kamu nggak butuh semuanya. Beli yang wajib dulu, sisanya menyusul sesuai kebutuhan nyata. Dompetmu akan berterima kasih.',
+    blocks: [
+      { t: 'table', title: 'Prioritas belanja', head: ['Perlengkapan', 'Fungsi', 'Prioritas'],
+        rows: [['Mimis yang cocok', 'Proyektil', 'Wajib'],
+               ['Target dan backstop aman', 'Sasaran dan penahan mimis', 'Wajib untuk latihan'],
+               ['Kacamata pelindung', 'Melindungi mata dari pantulan', 'Anggap wajib'],
+               ['Mount', 'Memasang teleskop', 'Wajib kalau pakai teleskop'],
+               ['Alat isi udara', 'Mengisi tabung PCP (hand pump, kompresor, atau tabung scuba)', 'Wajib untuk PCP'],
+               ['Case atau tas', 'Melindungi dan memudahkan membawa', 'Disarankan'],
+               ['Sandbag / shooting rest', 'Menstabilkan saat latihan dan uji mimis', 'Disarankan untuk target'],
+               ['Alat bersih laras', 'Merawat laras sesuai petunjuk produsen', 'Disarankan'],
+               ['Bipod', 'Tumpuan depan', 'Opsional'],
+               ['Peredam suara', 'Mengurangi suara, memengaruhi keseimbangan', 'Opsional, cek aturan dan kompatibilitas'],
+               ['Chronograph', 'Mengukur kecepatan mimis', 'Opsional, untuk pengujian'],
+               ['Rangefinder', 'Mengukur jarak', 'Opsional']] },
+      { t: 'warn', title: 'Salah beli yang paling sering kejadian', items: [
+        'Beli terlalu banyak sekaligus, padahal belum tahu selera sendiri.',
+        'Beli teleskop tanpa mikirin mount dan rail senapannya.',
+        'Milih teleskop cuma dari angka pembesaran.',
+        'Nyepelein kacamata dan area tembak yang aman.',
+        'Nggak ngecek kompatibilitas dengan model senapannya.'] },
+    ],
+  },
+  {
+    id: 'zero', label: 'Zeroing', title: 'Zeroing: biar titik bidik = titik jatuh',
+    lead: 'Zeroing adalah menyetel teleskop supaya mimis jatuh di titik yang kamu bidik, pada jarak tertentu. Teleskop sebagus apa pun nggak berguna kalau belum di-zero.',
+    blocks: [
+      { t: 'steps', title: 'Urutan dasar', items: [
+        '<b>Pasang yang kokoh dulu.</b> Mount dikencangkan sesuai petunjuk, teleskop datar dan nggak goyang. Mount kendur bikin semua setelan sia-sia.',
+        '<b>Pakai sandaran stabil.</b> Sandbag atau shooting rest. Zeroing pakai tangan goyang hasilnya menipu.',
+        '<b>Mulai dari jarak dekat</b> supaya mimis pasti kena kertas target. Tembak satu kelompok kecil, misalnya 3 sampai 5 tembakan, dengan mimis yang akan kamu pakai.',
+        '<b>Lihat pusat kelompok,</b> bukan satu lubang. Geser turret sesuai arah dan jarak selisih pusat kelompok terhadap titik bidik.',
+        '<b>Ulangi</b> sampai kelompok jatuh di titik bidik, lalu pindah ke jarak latihan utamamu dan cek lagi.',
+        '<b>Catat setelanmu.</b> Jenis mimis, jarak, dan posisi turret. Ganti mimis berarti cek ulang.'] },
+      { t: 'tip', title: 'Kenapa harus pilih satu jarak?', text: 'Mimis bergerak melengkung, sedangkan garis bidik lurus. Jadi titik bidik dan titik jatuh cuma bertemu di jarak tertentu. Pilih jarak yang paling sering kamu pakai sebagai acuan. Itu sebabnya di bab teleskop kita bilang: tentukan jarak aslinya dulu.' },
+      { t: 'note', text: 'Satu klik turret menggeser titik jatuh sebesar nilai yang tertulis di teleskop (misalnya dalam MOA atau MRAD) pada jarak tertentu. Baca manual teleskopmu, dan pakai satuan yang sama antara reticle dan turret.' },
+    ],
+  },
+  {
+    id: 'rawat', label: 'Perawatan', title: 'Perawatan: murah, tapi menentukan umur senapan',
+    lead: 'Senapan angin nggak butuh perawatan ribet, tapi butuh kebiasaan kecil yang konsisten. Panduan paling benar tetap buku manual senapanmu.',
+    blocks: [
+      { t: 'list', title: 'Kebiasaan harian dan mingguan', items: [
+        'Lap bagian luar dari debu dan keringat, lalu simpan di tempat kering. Lembap itu musuh logam.',
+        'Simpan di case atau tas, nggak digeletakkan sembarangan, dan jauh dari jangkauan anak dan orang yang nggak berwenang.',
+        'Cek baut mount dan teleskop secara berkala. Getaran lama-lama mengendurkan sambungan.',
+        'Periksa kondisi mimis. Buang yang penyok atau kotor.'] },
+      { t: 'cards', title: 'Laras dan bagian dalam', items: [
+        { h: 'Bersihkan laras seperlunya', p: 'Pakai alat khusus laras dan ikuti petunjuk produsen. Endapan yang menumpuk merusak akurasi. Setelah bersih, tembak beberapa kali dulu sebelum menilai grouping.' },
+        { h: 'Hati-hati soal pelumas', p: 'Jangan sembarang menyemprot pelumas ke bagian dalam. Jenis yang salah bisa merusak seal, dan di senapan pegas minyak berlebih bisa memicu tembakan yang tak wajar. Pakai produk dan jadwal yang disarankan produsen.' },
+        { h: 'PCP: perhatikan sistem tekanan', p: 'Cek kondisi sambungan dan kualitas udara (bebas air dan oli). Tabung bertekanan punya jadwal uji berkala. Kalau ada kebocoran atau suara aneh, berhenti dan tanya teknisi.' }] },
+      { t: 'tip', title: 'Kapan harus ke teknisi', text: 'Tenaga tiba-tiba turun drastis, ada desis kebocoran, pelatuk terasa aneh, atau kamu ragu soal bagian bertekanan. Jangan dibongkar sendiri kalau belum paham. Ini soal keselamatan, bukan gengsi.' },
+    ],
+  },
+  {
+    id: 'beli', label: 'Beli aman', title: 'Beli aman: cara ngecek penjual dan barang',
+    lead: 'Harga murah itu menggoda, tapi barang bermasalah mahal ujungnya. Ini cara berpikir yang kami pakai saat mencarikan barang untuk pemesan.',
+    blocks: [
+      { t: 'steps', title: 'Alur yang sehat', items: [
+        '<b>Tentukan kebutuhan.</b> Tujuan, jarak, sistem tenaga, dan budget total (termasuk teleskop, mount, dan mimis).',
+        '<b>Bandingkan 2 sampai 3 kandidat</b> berdasarkan spesifikasi dan dukungan spare part, bukan cuma merek.',
+        '<b>Verifikasi penjual dan barang.</b> Identitas penjual jelas, dokumen yang relevan ada, kondisi barang jelas.',
+        '<b>Konfirmasi tertulis</b> sebelum bayar: kondisi, kelengkapan, garansi, dan kebijakan retur.',
+        '<b>Serah terima dengan tanda terima</b> dan cek kelengkapan di tempat.'] },
+      { t: 'cards', title: 'Tanda-tanda yang perlu dicurigai', items: [
+        { h: 'Harga terlalu murah', p: 'Jauh di bawah harga pasar untuk model sama. Bisa barang bermasalah, bekas yang disamarkan, atau tiruan.' },
+        { h: 'Penjual tanpa identitas jelas', p: 'Nggak mau video call, nggak mau kasih foto kondisi nyata, atau menghindar saat ditanya dokumen.' },
+        { h: 'Foto cuma dari katalog', p: 'Minta foto dan video kondisi aslinya, dari beberapa sudut, termasuk bagian yang rawan seperti laras dan seal.' },
+        { h: 'Garansi dan retur tidak jelas', p: 'Kalau nggak tertulis sebelum bayar, jangan berharap diurus belakangan.' }] },
+      { t: 'tip', title: 'Waspada barang tiruan (KW)', text: 'Merek terkenal sering ditiru. Bandingkan detail seperti penandaan, kualitas finishing, dan asal barang dengan sumber resmi. Dan kalau penjual nggak bisa menjelaskan asal barangnya, lebih baik mundur.' },
+    ],
+  },
+  {
+    id: 'mitos', label: 'Mitos & fakta', title: 'Mitos dan fakta yang sering bikin salah beli',
+    lead: 'Banyak keputusan beli yang berangkat dari anggapan yang kedengarannya masuk akal. Ayo cek satu-satu.',
+    blocks: [
+      { t: 'cards', items: [
+        { h: '"Makin kencang makin bagus"', p: 'Fakta: di target shooting yang dinilai konsistensi. Senapan tenaga sedang yang konsisten sering lebih berguna daripada yang bertenaga besar tapi melebar. Mimis yang terlalu ngebut juga bisa jadi tidak stabil.' },
+        { h: '"Pembesaran teleskop gede = pasti akurat"', p: 'Fakta: pembesaran tinggi menyempitkan bidang pandang dan membuat goyangan tangan lebih terasa. Pilih sesuai jarak, bukan angka terbesar.' },
+        { h: '"Mimis mahal pasti paling akurat"', p: 'Fakta: tiap senapan punya selera. Mimis yang cocok di senapanmu hanya ketahuan lewat uji grouping.' },
+        { h: '"Laras panjang selalu lebih akurat"', p: 'Fakta: laras panjang lebih stabil di jarak jauh, tapi lebih berat dan kurang praktis. Pilih sesuai jarak dan kenyamananmu.' },
+        { h: '"Mimis runcing pasti lebih akurat"', p: 'Fakta: runcing bukan jaminan. Bentuk dipilih sesuai kebutuhan, dan wadcutter justru populer untuk latihan target karena lubangnya bersih.' },
+        { h: '"Senapan angin itu cuma mainan"', p: 'Fakta: mimisnya bisa melukai serius, terutama mata, dan di Indonesia senapan angin digolongkan sebagai senjata api untuk kepentingan olahraga. Perlakukan dengan serius.' }] },
+    ],
+  },
+  {
     id: 'aman', label: 'Keselamatan', title: 'Aman dulu, seru belakangan',
     lead: 'Mimis senapan angin bisa melukai serius, terutama mata, dan bisa memantul dari permukaan keras. Keselamatan itu soal kebiasaan, bukan hafalan sekali.',
     blocks: [
@@ -180,19 +267,6 @@ const GLOSSARY = [
   ['Zeroing', 'Menyetel teleskop supaya titik bidik sama dengan titik tembak di jarak tertentu.'],
 ];
 
-const QUIZ = [
-  { q: 'Teleskop 4-16 x 44. Angka 44 itu artinya apa?', o: ['Pembesaran maksimum 44 kali', 'Diameter lensa depan 44 mm', 'Jarak ideal 44 meter', 'Berat teleskop 44 gram'], a: 1,
-    e: 'Angka setelah "x" adalah diameter objective dalam milimeter. Pembesarannya 4 sampai 16 kali.' },
-  { q: 'Apa fungsi rifling di dalam laras?', o: ['Mengurangi suara', 'Bikin mimis berputar sehingga lebih stabil', 'Menambah tekanan udara', 'Mencegah karat'], a: 1,
-    e: 'Alur spiral membuat mimis berputar di porosnya, jadi lurus dan stabil, grouping lebih rapat.' },
-  { q: 'Garis bidik tampak geser saat posisi mata berubah. Biasanya itu gejala apa?', o: ['Eye relief kurang', 'Parallax belum disetel', 'Mimis terlalu berat', 'Laras bengkok'], a: 1,
-    e: 'Kalau fokus teleskop nggak sesuai jarak target, terjadi parallax. Penyetel parallax membantu di jarak yang bervariasi.' },
-  { q: 'Kamu mau tahu mimis mana yang paling cocok di senapanmu. Cara paling benar?', o: ['Ikut daftar mimis terbaik di artikel toko', 'Tembak sekali tiap jenis, pilih yang kena tengah', 'Uji grouping: seri sama, jarak sama, sandaran stabil, bandingkan sebarannya', 'Pilih yang paling mahal'], a: 2,
-    e: 'Tiap senapan punya selera. Uji terkontrol dengan jumlah tembakan sama, lalu pilih yang sebarannya paling rapat.' },
-  { q: 'Mana yang BUKAN satu dari 4 aturan inti keselamatan?', o: ['Anggap senapan selalu terisi', 'Jari di luar pelatuk sampai siap menembak', 'Moncong selalu ke arah yang aman', 'Selalu isi tabung sampai penuh maksimal'], a: 3,
-    e: 'Justru jangan pernah mengisi melebihi tekanan kerja maksimum yang tertulis di senapan atau manualnya.' },
-];
-
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -258,41 +332,11 @@ function setupGlossary(root) {
   render();
 }
 
-function setupQuiz(root) {
-  const box = $('#ng-quiz', root);
-  let i = 0, score = 0, done = false;
-  const draw = () => {
-    if (i >= QUIZ.length) {
-      const msg = score === QUIZ.length ? 'Mantap, kamu siap ngobrol sama penjual manapun.' : score >= 3 ? 'Lumayan! Ulangi tab yang masih ragu.' : 'Tenang, namanya juga belajar. Baca ulang tab-nya, lalu coba lagi.';
-      box.innerHTML = `<div class="ng-result"><p class="ng-score">${score}<span>/${QUIZ.length}</span></p><p>${msg}</p><button type="button" class="btn btn-primary" id="ng-again">Ulangi kuis</button></div>`;
-      $('#ng-again', box).addEventListener('click', () => { i = 0; score = 0; draw(); });
-      return;
-    }
-    done = false;
-    const Q = QUIZ[i];
-    box.innerHTML = `<p class="ng-qn">Soal ${i + 1} dari ${QUIZ.length}</p><p class="ng-q" id="ng-qtext">${Q.q}</p>
-      <div class="ng-opts" role="group" aria-labelledby="ng-qtext">${Q.o.map((o, k) => `<button type="button" class="ng-opt" data-k="${k}">${o}</button>`).join('')}</div>
-      <div class="ng-fb" id="ng-fb" role="status" aria-live="polite"></div>`;
-    box.querySelector('.ng-opts').addEventListener('click', (e) => {
-      const b = e.target.closest('.ng-opt'); if (!b || done) return;
-      done = true;
-      const k = +b.dataset.k, ok = k === Q.a;
-      if (ok) score++;
-      box.querySelectorAll('.ng-opt').forEach((x, n) => { x.disabled = true; if (n === Q.a) x.classList.add('right'); else if (n === k) x.classList.add('wrong'); });
-      $('#ng-fb', box).innerHTML = `<p><b>${ok ? 'Betul!' : 'Belum pas.'}</b> ${Q.e}</p><button type="button" class="btn" id="ng-next">${i + 1 < QUIZ.length ? 'Soal berikutnya' : 'Lihat skor'}</button>`;
-      const nx = $('#ng-next', box); nx.focus();
-      nx.addEventListener('click', () => { i++; draw(); });
-    });
-  };
-  draw();
-}
-
 export function setupBelajar() {
   const root = document.getElementById('ngulik');
   if (!root) return;
   setupTabs(root);
   setupGlossary(root);
-  setupQuiz(root);
   const wa = $('#ng-wa', root);
   if (wa) wa.href = SITE.whatsapp + '?text=' + encodeURIComponent("Halo Guns N' Barrel, saya habis baca bagian Ngulik Airgun dan mau tanya soal senapan angin.");
 }

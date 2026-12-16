@@ -12,9 +12,9 @@
   background:rgba(16,18,23,.78);border:1px solid rgba(255,255,255,.12);border-left:2px solid var(--c);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.4);line-height:1.25}
 .sc-label-head{display:flex;align-items:center;gap:6px}
-.sc-label-name{font-weight:700;font-size:13px;letter-spacing:.01em;color:#fff;white-space:nowrap}
-.sc-label-en{display:block;font-size:10.5px;color:#9aa1ad;margin-top:1px;letter-spacing:.02em;white-space:nowrap}
-.sc-label-desc{display:none;font-size:11.5px;color:#cfd4dc;margin-top:5px;max-width:180px;white-space:normal}
+.sc-label-name{font-weight:700;font-size:14px;letter-spacing:.01em;color:#fff;white-space:nowrap}
+.sc-label-en{display:block;font-size:12px;color:#9aa1ad;margin-top:1px;letter-spacing:.02em;white-space:nowrap}
+.sc-label-desc{display:none;font-size:12.5px;color:#cfd4dc;margin-top:5px;max-width:180px;white-space:normal}
 .sc-label.sc-desc-on .sc-label-desc{display:block}
 .sc-label.sc-hot{border-color:var(--c);background:rgba(22,25,31,.92)}
 .sc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}

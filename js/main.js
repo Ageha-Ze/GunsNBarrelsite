@@ -1,5 +1,5 @@
-import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261216b';
-import { setupBelajar } from './belajar.js?v=20261216b';
+import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261216f';
+import { setupBelajar } from './belajar.js?v=20261216f';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,7 +57,7 @@ const lowest = (items) => items.reduce((m, i) => (i.price != null && (m == null 
 
 const catOf = (it) => CATEGORIES.find((c) => c.id === it.category);
 const media = (it, big) => it.img
-  ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" decoding="async" data-vis="${esc((catOf(it) || {}).visual || 'rifle')}">`
+  ? `<img src="${esc(it.img)}"${it.iw ? ` width="${it.iw}" height="${it.ih}"` : ''} alt="${esc(it.name)}" loading="lazy" decoding="async" data-vis="${esc((catOf(it) || {}).visual || 'rifle')}">`
   : visual(catOf(it) && catOf(it).visual);
 
 const NEXT = { Senapan: ['#murah-oke', 'Barang murah tapi oke punya'], Peluru: ['#tur-teleskop', 'Teleskop'], Teleskop: ['#etalase', 'Etalase kami'] };
@@ -138,7 +138,7 @@ function sectionHTML(cat, flip) {
     </div>
     ${cat.id === 'Senapan' ? carouselHTML(items, n) : `<div class="cat-body">
       <div class="cat-stage" aria-hidden="true">
-        ${items.map((i, k) => `<div class="stage-layer${k === 0 ? ' active' : ''}" data-k="${k}">${media(i)}${i.img2 ? `<img class="alt-thumb" src="${esc(i.img2)}" alt="${esc(i.name)} — foto kedua" loading="lazy" decoding="async" data-hide="1">` : ''}</div>`).join('')}
+        ${items.map((i, k) => `<div class="stage-layer${k === 0 ? ' active' : ''}" data-k="${k}">${i.img ? `<div class="frame">${media(i)}</div>` : media(i)}${i.img2 ? `<img class="alt-thumb" src="${esc(i.img2)}" alt="${esc(i.name)} — foto kedua" loading="lazy" decoding="async" data-hide="1">` : ''}</div>`).join('')}
         <div class="stage-cap" data-cap>${esc(items[0] ? items[0].name : '')}</div>
       </div>
       <ul class="cat-cards" role="list">${items.map((i, k) => `<li class="icard${k === 0 ? ' active' : ''}" data-k="${k}">
@@ -267,7 +267,7 @@ function setupShowcase() {
   const go = async () => {
     if (started) return; started = true;
     try {
-      const m = await import('./showcase.js?v=20261216b');
+      const m = await import('./showcase.js?v=20261216f');
       m.initShowcase(host, { mode: 'scroll' });
     } catch (e) {
       console.warn('[showcase]', e);
@@ -355,7 +355,7 @@ safe('showcase', setupShowcase);
   loader.mark('three');
   if (threeOk) {
     try {
-      const { initHero } = await import('./hero.js?v=20261216b');
+      const { initHero } = await import('./hero.js?v=20261216f');
       heroApi = initHero(document.getElementById('hero-canvas'));
       onScroll();
     } catch (e) {
