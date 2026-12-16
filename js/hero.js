@@ -58,7 +58,7 @@ export function initHero(host) {
     camera.updateProjectionMatrix();
     const t = Math.tan(THREE.MathUtils.degToRad(16));
     baseDist = 1.12 * Math.max(13, (9.6 * 1.02) / (2 * t * aspect));
-    pivot.position.x = aspect > 1.3 ? 2.7 : 0;
+    pivot.position.x = aspect > 1.3 ? 3.2 : 0;
     pivot.position.y = aspect > 1.3 ? 0 : -1.2;
     if (reduce || !running) draw();
   };
@@ -77,7 +77,7 @@ export function initHero(host) {
     pivot.rotation.y = yaw;
     pivot.rotation.x = my * 0.05;
     pivot.rotation.z = -0.03;
-    const d = baseDist * (1 - 0.34 * sm(0, 1, scrollP));
+    const d = baseDist * (1 - 0.18 * sm(0, 1, scrollP));
     try { rifle.pump.setOpen(sm(0.65, 1, scrollP)); } catch (e) {}
     camera.position.set(0, 1.6 + my * 0.3, d);
     camera.lookAt(0, 0, 0);

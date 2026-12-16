@@ -17,7 +17,7 @@ export const SITE = {
 export const CATEGORIES = [
   { id: 'Senapan', name: 'Senapan', visual: 'rifle',
     tagline: 'Pilih laras → tentukan gaya bidik',
-    desc: 'Senapan angin pompa dan PCP dari beberapa merek, dari Sharp Innova sampai Benjamin Marauder.' },
+    desc: 'Senapan angin dari merek Canon dan Sharp Innova.' },
   { id: 'Peluru', name: 'Peluru', visual: 'pellet',
     tagline: 'Satu kaleng → banyak tembakan latihan',
     desc: 'Berbagai merek peluru (pellet) dalam kaleng, dari harga ringan sampai yang premium.' },
@@ -35,9 +35,6 @@ export const CATALOG = [
   { id: 'sharp-innova-short-kayu', img: 'img/cut/sharp-innova-short-kayu.webp', name: 'Sharp Innova Short Kayu', category: 'Senapan', detail: 'Senapan pompa, popor kayu', price: 685000, sharp: true },
   { id: 'sharp-innova-tiger-truglo', img: 'img/cut/sharp-innova-tiger-truglo.webp', name: 'Sharp Innova Tiger Truglo', category: 'Senapan', detail: 'Senapan pompa', price: 1000000, sharp: true },
   { id: 'sharp-innova-tiger-r8-truglo', img: 'img/cut/sharp-tiger-r8.webp', name: 'Sharp Innova Tiger Long Barrel R8 Truglo', category: 'Senapan', detail: 'Senapan pompa, laras panjang', price: 1000000, sharp: true },
-  { id: 'cd-predator-tactical', img: 'img/cut/cd-predator-tactical.webp', name: 'CD Predator Tactical', category: 'Senapan', detail: 'Senapan PCP', price: 2400000 },
-  { id: 'fx-crown', img: 'img/cut/fx-crown.webp', name: 'FX Crown', category: 'Senapan', detail: 'Kaliber 4.5 mm', price: null },
-  { id: 'benjamin-marauder', img: 'img/cut/benjamin-marauder.webp', img2: 'img/cut/13.webp', name: 'Benjamin Marauder', category: 'Senapan', detail: '', price: 1650000 },
 
   { id: 'jawara-pasopati', img: 'img/cut/jawara-pasopati.webp', name: 'Jawara Pasopati', category: 'Peluru', detail: '', price: 8000 },
   { id: 'jawara-gatotkaca', img: 'img/cut/jawara-gatotkaca.webp', name: 'Jawara Gatotkaca', category: 'Peluru', detail: '', price: 7000 },

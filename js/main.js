@@ -172,18 +172,56 @@ function renderAll() {
   const eg = $('#etalase-grid');
   if (eg) eg.innerHTML = (SITE.etalase || []).map((src, k) => `<figure class="reveal" data-par="${k}"><img src="${esc(src)}" alt="Etalase toko ${k + 1}" loading="lazy" decoding="async"></figure>`).join('');
 
-  // katalog
-  const chips = $('#chips'), groups = $('#list-groups');
+  // katalog: kartu produk + pencarian + urutan harga
+  const chips = $('#chips'), groups = $('#list-groups'), qIn = $('#q'), sortSel = $('#sort'), countEl = $('#result-count');
   const cats = CATEGORIES.map((c) => c.id);
+  const state = { cat: 'Semua', q: '', sort: 'default' };
   if (chips) chips.innerHTML = ['Semua', ...cats].map((c, i) => `<button class="chip" type="button" data-f="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join('');
-  if (groups) groups.innerHTML = cats.map((c) => `<div class="group" data-cat="${esc(c)}"><h3>${esc(c)}</h3><ul class="rows">${
-    CATALOG.filter((i) => i.category === c).map((i) => `<li class="lrow"><span class="th">${media(i)}</span><span class="nm">${esc(i.name)}</span><span class="dt">${esc(i.detail || c)}</span><span class="price">${esc(rupiah(i.price))}</span><a class="ask" href="${esc(SITE.whatsapp + "?text=" + encodeURIComponent("Halo Guns N' Barrel, mau tanya " + i.name))}" aria-label="Tanya ${esc(i.name)} via WhatsApp">Tanya</a></li>`).join('')
-  }</ul></div>`).join('');
+  const cardHTML = (i) => `<li class="pcard"><div class="pth">${media(i)}</div><div class="pbody"><h4>${esc(i.name)}</h4>${i.detail ? `<p class="dt">${esc(i.detail)}</p>` : '<p class="dt">&nbsp;</p>'}<div class="prow"><span class="price${i.price == null ? ' ask-price' : ''}">${esc(rupiah(i.price))}</span><a class="ask" href="${waLink(i)}" aria-label="Tanya ${esc(i.name)} via WhatsApp">Tanya</a></div></div></li>`;
+  const byPrice = (dir) => (a, b) => {
+    if (a.price == null && b.price == null) return 0;
+    if (a.price == null) return 1;
+    if (b.price == null) return -1;
+    return dir * (a.price - b.price);
+  };
+  const renderList = () => {
+    if (!groups) return;
+    const q = state.q.trim().toLowerCase();
+    let total = 0;
+    groups.innerHTML = cats.filter((c) => state.cat === 'Semua' || state.cat === c).map((c) => {
+      let items = CATALOG.filter((i) => i.category === c && (!q || (i.name + ' ' + (i.detail || '')).toLowerCase().includes(q)));
+      if (state.sort === 'asc') items = items.slice().sort(byPrice(1));
+      if (state.sort === 'desc') items = items.slice().sort(byPrice(-1));
+      total += items.length;
+      return items.length ? `<div class="group" data-cat="${esc(c)}"><h3>${esc(c)} <span class="count">${items.length}</span></h3><ul class="cards" role="list">${items.map(cardHTML).join('')}</ul></div>` : '';
+    }).join('');
+    if (countEl) countEl.textContent = total ? total + ' barang' : '';
+    if (!total) groups.innerHTML = '<p class="empty">Tidak ada barang yang cocok. Coba kata lain, atau <a href="' + esc(SITE.whatsapp) + '">tanya langsung lewat WhatsApp</a>.</p>';
+  };
+  renderList();
   if (chips) chips.addEventListener('click', (e) => {
     const btn = e.target.closest('.chip'); if (!btn) return;
     chips.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
-    groups.querySelectorAll('.group').forEach((g) => { g.hidden = btn.dataset.f !== 'Semua' && g.dataset.cat !== btn.dataset.f; });
+    state.cat = btn.dataset.f; renderList();
   });
+  if (qIn) qIn.addEventListener('input', () => { state.q = qIn.value; renderList(); });
+  if (sortSel) sortSel.addEventListener('change', () => { state.sort = sortSel.value; renderList(); });
+
+  // tombol WhatsApp utama + data terstruktur untuk mesin pencari
+  const waGeneric = SITE.whatsapp + '?text=' + encodeURIComponent("Halo Guns N' Barrel, mau tanya barang.");
+  ['#nav-wa', '#wa-main', '#fab'].forEach((sel) => { const a = $(sel); if (a) { a.href = waGeneric; a.rel = 'noopener'; } });
+  try {
+    const ld = document.createElement('script'); ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'ItemList', name: SITE.brand + ' — katalog',
+      itemListElement: CATALOG.map((i, k) => ({
+        '@type': 'ListItem', position: k + 1,
+        item: Object.assign({ '@type': 'Product', name: i.name, category: i.category, description: i.detail || i.category },
+          i.price != null ? { offers: { '@type': 'Offer', priceCurrency: 'IDR', price: i.price, availability: 'https://schema.org/InStock' } } : {}),
+      })),
+    });
+    document.head.appendChild(ld);
+  } catch (e) { /* abaikan */ }
 
   // kontak
   const ul = $('#contacts');
@@ -276,6 +314,15 @@ function storyFrame() {
       stage.style.setProperty('--f', (Math.sin(t * 9) * 8).toFixed(1) + 'px');
     }
   });
+
+  // tombol chat melayang: muncul setelah hero; disembunyikan di HP saat animasi bongkar-pasang (kontrolnya ada di bawah layar)
+  const fab = $('#fab');
+  if (fab) {
+    const m = $('#murah-oke'); const mr = m ? m.getBoundingClientRect() : null;
+    const inShowcase = innerWidth <= 820 && mr && mr.top < vh * 0.9 && mr.bottom > vh * 0.1;
+    const show = scrollY > vh * 0.9 && !inShowcase;
+    if (fab.hidden === show) fab.hidden = !show;
+  }
 
   // etalase: paralaks ringan
   if (!reduce) document.querySelectorAll('[data-par]').forEach((f) => {
