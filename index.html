@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/showcase.css">
+<link rel="stylesheet" href="css/belajar.css">
 <script type="importmap">{"imports":{
  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -41,6 +42,7 @@
   <nav aria-label="Navigasi utama">
     <a href="#katalog">Katalog</a>
     <a href="#murah-oke"><span class="long">Murah tapi oke</span><span class="short">Murah oke</span></a>
+    <a href="#ngulik">Ngulik</a>
     <a href="#kontak">Kontak</a>
     <a class="nav-cta" id="nav-wa" href="#kontak">Chat WhatsApp</a>
   </nav>
@@ -54,9 +56,7 @@
       <div class="hero-canvas" id="hero-canvas" aria-hidden="true"></div>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-copy">
-        <div class="hl hl-1"><img class="hero-logo" src="img/logo-512.webp" width="512" height="512" alt="">
-          <h1 class="sr-only"><span data-brand>Guns N' Barrel</span> — <span data-sub>Airgun Seeker</span></h1>
-          <p class="eyebrow" data-sub>Airgun Seeker</p></div>
+        <h1 class="sr-only"><span data-brand>Guns N' Barrel</span> — <span data-sub>Airgun Seeker</span></h1>
         <p class="hl hl-2 pitch">Senapan angin, peluru, teleskop.</p>
         <p class="hl hl-3 pitch pitch2">Pilihan yang sudah kami coba sendiri.</p>
         <div class="hl hl-4 cta-row">
@@ -115,6 +115,35 @@
       </div>
       <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
       <div id="list-groups"></div>
+    </div>
+  </section>
+  <section class="ngulik" id="ngulik" aria-labelledby="ng-h2">
+    <div class="wrap">
+      <p class="idx">_ngulik_</p>
+      <h2 id="ng-h2">Ngulik airgun</h2>
+      <p class="desc">Biar nggak salah beli dan nggak bingung sama istilahnya. Bahasanya santai, isinya serius.</p>
+
+      <div class="ng-tabs" id="ng-tabs" role="tablist" aria-label="Topik belajar"></div>
+      <div class="ng-panel" id="ng-panel" role="tabpanel" tabindex="0"></div>
+
+      <div class="ng-grid2">
+        <div class="ng-box">
+          <h3 class="ng-h3">Kamus kilat</h3>
+          <label class="sr-only" for="ng-gq">Cari istilah</label>
+          <div class="ng-search"><input id="ng-gq" type="search" placeholder="Cari istilah, mis. parallax" autocomplete="off"><span id="ng-gcount" class="muted" aria-live="polite"></span></div>
+          <dl class="ng-gloss" id="ng-gloss"></dl>
+        </div>
+        <div class="ng-box">
+          <h3 class="ng-h3">Tes pemahamanmu</h3>
+          <p class="muted ng-qintro">5 soal cepat, langsung ketahuan jawabannya.</p>
+          <div id="ng-quiz"></div>
+        </div>
+      </div>
+
+      <div class="ng-cta">
+        <div><b>Masih bingung milih yang mana?</b><p class="muted">Ceritakan tujuan, jarak tembak, dan budget kamu. Kami bantu carikan yang pas.</p></div>
+        <a class="btn btn-primary btn-lg" id="ng-wa" href="#kontak">Tanya via WhatsApp</a>
+      </div>
     </div>
   </section>
 </main>

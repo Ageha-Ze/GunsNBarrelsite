@@ -30,7 +30,7 @@ h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,6vw,56px);col
 .loader{position:fixed;inset:0;z-index:200;background:#000;display:grid;place-items:center;transition:opacity .6s ease,visibility .6s}
 .loader.done{opacity:0;visibility:hidden}
 .loader-inner{text-align:center;width:min(70vw,300px)}
-.loader-logo{width:100%;height:auto;mix-blend-mode:screen;display:block}
+.loader-logo{width:100%;height:auto;display:block}
 .loader-pct{margin-top:6px;font-weight:600;letter-spacing:.12em;color:var(--steel);font-variant-numeric:tabular-nums}
 .loader-bar{margin-top:12px;height:2px;background:#222}
 .loader-bar i{display:block;height:100%;width:0;background:var(--steel)}

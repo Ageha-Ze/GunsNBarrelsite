@@ -1,4 +1,5 @@
 import { SITE, CATALOG, CATEGORIES } from './catalog.js';
+import { setupBelajar } from './belajar.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -291,7 +292,7 @@ function storyFrame() {
     const track = Math.max(hero.offsetHeight - vh, 1);
     const p = reduce ? 0 : Math.min(Math.max(-hero.getBoundingClientRect().top / track, 0), 1);
     if (heroApi) heroApi.setProgress(p);
-    if (!reduce) hero.querySelectorAll('.hl').forEach((el, i) => el.classList.toggle('on', p >= [0, 0.15, 0.4, 0.7][i]));
+    if (!reduce) hero.querySelectorAll('.hl').forEach((el, i) => el.classList.toggle('on', p >= [0, 0.25, 0.55][i]));
   }
 
   // kategori: item aktif = kartu terdekat dengan titik tengah area kartu
@@ -342,6 +343,7 @@ safe('story', () => {
 /* ---------- boot (each step isolated) ---------- */
 safe('render', renderAll);
 safe('carousel', setupCarousel);
+safe('belajar', setupBelajar);
 safe('observers', setupObservers);
 safe('showcase', setupShowcase);
 
