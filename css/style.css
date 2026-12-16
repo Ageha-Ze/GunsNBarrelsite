@@ -41,13 +41,14 @@ h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,6vw,56px);col
 .wordmark img{width:40px;height:40px;mix-blend-mode:screen}
 .wordmark span{display:flex;flex-direction:column;line-height:1.05}
 .wordmark b{font-family:var(--display);font-weight:400;font-size:19px;color:var(--steel);white-space:nowrap}
-.wordmark small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--steel2);white-space:nowrap}
+.wordmark small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--steel2);white-space:nowrap}
 .nav nav{display:flex;gap:2px}
 .nav nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 11px;font-size:15px;font-weight:600;text-decoration:none;color:var(--ink);border-radius:6px;white-space:nowrap}
 .nav nav a:hover{background:#1c1d1f}
 .short{display:none}
 @media (max-width:640px){.long{display:none}.short{display:inline}.wordmark small{display:none}.wordmark b{font-size:16px}.nav nav a{padding:0 7px;font-size:13px}.wordmark img{width:34px;height:34px}.wordmark{gap:6px}}
-@media (max-width:380px){.wordmark b{display:none}}
+@media (max-width:480px){.wordmark b{display:none}}
+.nav{overflow-x:clip}
 
 
 /* buttons */
@@ -255,3 +256,7 @@ h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,6vw,56px);col
 .fab{position:fixed;right:16px;bottom:16px;z-index:55;display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:52px;padding:0 20px;border-radius:999px;background:var(--brass);color:#14110a;font:800 16px var(--sans);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 .fab:hover{background:#dbb55c;color:#14110a}
 .fab[hidden]{display:none}
+
+/* tap target footer + teks kecil */
+.contacts a{display:inline-flex;align-items:center;min-height:44px}
+.badge{font-size:12px}
