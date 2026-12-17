@@ -18,15 +18,15 @@
 <meta name="twitter:card" content="summary">
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter-tight-latin-600-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/pirata-one-latin-400-normal.woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=20261217c">
-<link rel="stylesheet" href="css/style.css?v=20261217c">
-<link rel="stylesheet" href="css/showcase.css?v=20261217c">
-<link rel="stylesheet" href="css/belajar.css?v=20261217c">
-<link rel="stylesheet" href="css/peta.css?v=20261217c">
+<link rel="stylesheet" href="css/fonts.css?v=20261217d">
+<link rel="stylesheet" href="css/style.css?v=20261217d">
+<link rel="stylesheet" href="css/showcase.css?v=20261217d">
+<link rel="stylesheet" href="css/belajar.css?v=20261217d">
+<link rel="stylesheet" href="css/peta.css?v=20261217d">
 <script type="importmap">{"imports":{
  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/main.js?v=20261217c"></script>
+<script type="module" src="js/main.js?v=20261217d"></script>
 </head>
 <body>
 <div id="loader" class="loader" role="status" aria-live="polite">
@@ -73,15 +73,16 @@
     <div class="wrap">
       <p class="idx">_katalog_</p>
       <h2 id="pt-h2">Jelajahi katalog</h2>
-      <p class="desc" id="pt-desc">Pilih pulau kategori, lalu ketuk produknya untuk mendekat. Lebih suka daftar yang bisa dicari dan diurutkan? Pindah ke mode Daftar.</p>
+      <p class="desc" id="pt-desc">Ini dinding armory kami: rak senapan, lemari peluru, rak teleskop. Ketuk rak atau barangnya, kamera mendekat dan lampu sorot menyala. Lebih suka daftar yang bisa dicari dan diurutkan? Pindah ke mode Daftar.</p>
       <div class="pt-bar"><div class="pt-modes" role="group" aria-label="Mode tampilan"><button type="button" class="pt-mode" data-mode="map" aria-pressed="true">Peta</button><button type="button" class="pt-mode" data-mode="list" aria-pressed="false">Daftar</button></div><div class="pt-nav" id="pt-nav" role="group" aria-label="Pilih kategori"></div><button type="button" class="btn pt-back" id="pt-back" hidden></button></div>
     </div>
     <div class="pt-stagewrap">
       <div class="pt-stage" id="pt-stage" data-view="world">
         <div class="pt-bg" aria-hidden="true"></div>
         <div class="pt-world" id="pt-world"></div>
+        <div class="pt-spot" id="pt-spot" aria-hidden="true"></div>
         <aside class="pt-panel" id="pt-panel" hidden aria-label="Detail produk"></aside>
-        <p class="pt-hint" aria-hidden="true">Ketuk pulau atau produk</p>
+        <p class="pt-hint" aria-hidden="true">Ketuk rak atau barang</p>
         <p class="sr-only" id="pt-live" aria-live="polite"></p>
       </div>
     </div>
