@@ -56,8 +56,8 @@ function makeWoodTexture() {
   let seed = 1337;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const grad = g.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, '#7c4026'); grad.addColorStop(0.35, '#8a4a2c');
-  grad.addColorStop(0.65, '#834529'); grad.addColorStop(1, '#783d24');
+  grad.addColorStop(0, '#9a5a2e'); grad.addColorStop(0.35, '#a8642f');
+  grad.addColorStop(0.65, '#a05d2c'); grad.addColorStop(1, '#935328');
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
   // broad, very subtle growth bands, long and straight
   for (let i = 0; i < 16; i++) {
@@ -325,12 +325,17 @@ function buildBarrel(P, c) {
   P.add(latheX([[4.70, 0], [4.70, 0.058], [4.78, 0.055], [4.80, 0.042], [4.80, 0]], S), 'blued', [0, BY, 0]);
   P.add(new THREE.CircleGeometry(0.03, c.seg2).rotateY(PI / 2), 'slot', [4.801, BY, 0]);
   // small hooded front sight (traced silhouette: two ears with a notch)
-  P.add(bevExtrude(shapeFromPts(SIGHT_PTS), 0.12, 0.02, c), 'blued');
+  // round knurled front sight hood sitting on the muzzle end, on a small block
+  P.add(new THREE.CylinderGeometry(0.14, 0.15, 0.16, c.high ? 20 : 12), 'blued', [4.60, BY + RB + 0.075, 0]);
+  P.add(new THREE.CylinderGeometry(0.115, 0.115, 0.07, c.high ? 20 : 12), 'bluedPlate', [4.60, BY + RB + 0.185, 0]);
+  if (c.high) for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; P.add(new THREE.BoxGeometry(0.012, 0.13, 0.012), 'slot', [4.60 + Math.cos(a) * 0.118, BY + RB + 0.075, Math.sin(a) * 0.118]); }
+  P.add(new THREE.BoxGeometry(0.30, 0.09, 0.2), 'bluedPlate', [4.58, BY - RB - 0.02, 0]);
   // thin raised rail on the receiver top + brass rear sight leaf
   P.add(bevExtrude(rrect(-1.36, RCV.y1 - 0.01, -0.10, RCV.y1 + 0.02, 0.01), 0.12, 0.01, c), 'blued');
   if (c.high) for (let i = 0; i < 9; i++) P.add(new THREE.BoxGeometry(0.03, 0.01, 0.125), 'slot', [-1.28 + i * 0.13, RCV.y1 + 0.02, 0]);
   const leaf = shapeFromPts([[-0.86, 0.335], [-0.98, 0.375], [-1.08, 0.40], [-1.2, 0.425], [-1.32, 0.43], [-1.32, 0.335]]);
-  P.add(bevExtrude(leaf, 0.06, 0.008, c), 'brassDull');
+  P.add(bevExtrude(leaf, 0.06, 0.008, c), 'bluedPlate');
+  P.add(cylZ(0.04, 0.12, 14).rotateZ(PI / 2), 'blued', [RCV.x0 - 0.05, BY - 0.01, 0]);
 }
 
 function buildTube(P, c) {
@@ -350,9 +355,10 @@ function buildFrontUnit(P, c) {
 }
 
 function buildArm(P, c) {
-  // pivot-local coordinates: hinge at (0,0) at the FRONT end; traced slim wood extends towards -X
-  const s = shapeFromPts(ARM_PTS, PIVOT.x, PIVOT.y);
-  P.add(smoothNormals(bevExtrude(s, 0.30, 0.07, c, 0.08)), 'walnutB');
+  // pivot-local coords (hinge at the FRONT end, wood extends to -X): plain flat rectangular pump handle, square ends, two small holes
+  const x0 = 0.46 - PIVOT.x, x1 = 2.56 - PIVOT.x, y0 = -0.40 - PIVOT.y, y1 = -0.11 - PIVOT.y;
+  P.add(smoothNormals(bevExtrude(rrect(x0, y0, x1, y1, 0.02), 0.30, 0.025, c, 0.03)), 'walnutB');
+  for (const s of [1, -1]) for (const x of [x0 + 0.55, x1 - 0.55]) P.add(cylZ(0.022, 0.012, 12), 'slot', [x, (y0 + y1) / 2 + 0.03, s * 0.152]);
 }
 
 // Stock thickness taper (z): full at the butt, slimmer from the wrist forward.
