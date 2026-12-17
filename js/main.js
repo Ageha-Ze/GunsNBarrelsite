@@ -1,6 +1,6 @@
-import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261217b';
-import { setupBelajar } from './belajar.js?v=20261217b';
-import { setupPeta } from './peta.js?v=20261217b';
+import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261217c';
+import { setupBelajar } from './belajar.js?v=20261217c';
+import { setupPeta } from './peta.js?v=20261217c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -61,107 +61,12 @@ const media = (it, big) => it.img
   ? `<img src="${esc(it.img)}"${it.iw ? ` width="${it.iw}" height="${it.ih}"` : ''} alt="${esc(it.name)}" loading="lazy" decoding="async" data-vis="${esc((catOf(it) || {}).visual || 'rifle')}">`
   : visual(catOf(it) && catOf(it).visual);
 
-const NEXT = { Senapan: ['#murah-oke', 'Barang murah tapi oke punya'], Peluru: ['#tur-teleskop', 'Teleskop'], Teleskop: ['#etalase', 'Etalase kami'] };
-const IDX = { Senapan: '_01_', Peluru: '_03_', Teleskop: '_04_' };
-
 const waLink = (i) => esc(SITE.whatsapp + "?text=" + encodeURIComponent("Halo Guns N' Barrel, mau tanya " + i.name));
-function carouselHTML(items, n) {
-  const pad = (k) => String(k).padStart(2, '0');
-  return `<div class="car" data-car>
-    <div class="car-track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Senapan, geser ke samping">
-      ${items.map((i, k) => `<article class="slide${k === 0 ? ' active' : ''}" aria-roledescription="slide" aria-label="${k + 1} dari ${n}: ${esc(i.name)}">
-        <div class="slide-stage">${media(i)}${i.img2 ? `<img class="alt-thumb" src="${esc(i.img2)}" alt="${esc(i.name)} — foto kedua" loading="lazy" decoding="async" data-hide="1">` : ''}</div>
-        <div class="slide-info">
-          <span class="no">${pad(k + 1)} / ${pad(n)}</span>
-          <h3>${esc(i.name)}</h3>
-          ${i.detail ? `<span class="detail">${esc(i.detail)}</span>` : ''}
-          <span class="price">${esc(rupiah(i.price))}</span>
-          <a class="btn" href="${waLink(i)}" aria-label="Tanya ${esc(i.name)} via WhatsApp">Tanya</a>
-        </div></article>`).join('')}
-    </div>
-    <div class="car-ctl">
-      <button class="car-btn" type="button" data-dir="-1" aria-label="Senapan sebelumnya">&larr;</button>
-      <div class="car-pos"><span class="car-count" aria-live="polite">01 / ${pad(n)}</span><div class="car-bar" aria-hidden="true"><i></i></div></div>
-      <button class="car-btn" type="button" data-dir="1" aria-label="Senapan berikutnya">&rarr;</button>
-    </div>
-  </div>`;
-}
-
-function setupCarousel() {
-  document.querySelectorAll('[data-car]').forEach((car) => {
-    const track = car.querySelector('.car-track'), slides = [...car.querySelectorAll('.slide')];
-    const count = car.querySelector('.car-count'), bar = car.querySelector('.car-bar i');
-    const prev = car.querySelector('[data-dir="-1"]'), next = car.querySelector('[data-dir="1"]');
-    const n = slides.length; let cur = 0, raf = 0;
-    const pad = (k) => String(k + 1).padStart(2, '0');
-    const update = () => {
-      raf = 0;
-      const c = track.scrollLeft + track.clientWidth / 2;
-      let best = 0, bd = Infinity;
-      slides.forEach((s, k) => { const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - c); if (d < bd) { bd = d; best = k; } });
-      if (best !== cur || !slides[best].classList.contains('active')) {
-        cur = best; slides.forEach((s, k) => s.classList.toggle('active', k === best));
-        count.textContent = pad(best) + ' / ' + String(n).padStart(2, '0');
-      }
-      const max = Math.max(track.scrollWidth - track.clientWidth, 1);
-      bar.style.transform = 'scaleX(' + Math.min(Math.max(track.scrollLeft / max, 0), 1).toFixed(4) + ')';
-      prev.disabled = cur === 0; next.disabled = cur === n - 1;
-    };
-    const go = (k) => {
-      k = Math.min(Math.max(k, 0), n - 1);
-      const s = slides[k];
-      track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
-    };
-    track.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
-    addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); });
-    prev.addEventListener('click', () => go(cur - 1));
-    next.addEventListener('click', () => go(cur + 1));
-    car.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      if (e.target.closest('a')) return;
-      e.preventDefault(); go(cur + (e.key === 'ArrowRight' ? 1 : -1));
-    });
-    update();
-  });
-}
-
-function sectionHTML(cat, flip) {
-  const items = CATALOG.filter((i) => i.category === cat.id);
-  const n = items.length, min = lowest(items), nx = NEXT[cat.id] || ['#katalog', 'Semua katalog'];
-  const unit = cat.id === 'Peluru' ? 'merek' : 'model';
-  return `<section class="cat${flip ? ' flip' : ''}" id="tur-${esc(cat.id.toLowerCase())}" data-tour data-tourname="${esc(cat.name)}">
-    <div class="cat-head reveal">
-      <p class="idx">${IDX[cat.id] || '_'}</p>
-      <h2>${esc(cat.name)}</h2>
-      <p class="tagline">${esc(cat.tagline)}</p>
-      <div class="fact"><strong>${n} ${unit}</strong>${min != null ? `<strong class="brass">mulai ${esc(rupiah(min))}</strong>` : ''}</div>
-      <p class="desc">${esc(cat.desc)}</p>
-    </div>
-    ${cat.id === 'Senapan' ? carouselHTML(items, n) : `<div class="cat-body">
-      <div class="cat-stage" aria-hidden="true">
-        ${items.map((i, k) => `<div class="stage-layer${k === 0 ? ' active' : ''}" data-k="${k}">${i.img ? `<div class="frame">${media(i)}</div>` : media(i)}${i.img2 ? `<img class="alt-thumb" src="${esc(i.img2)}" alt="${esc(i.name)} — foto kedua" loading="lazy" decoding="async" data-hide="1">` : ''}</div>`).join('')}
-        <div class="stage-cap" data-cap>${esc(items[0] ? items[0].name : '')}</div>
-      </div>
-      <ul class="cat-cards" role="list">${items.map((i, k) => `<li class="icard${k === 0 ? ' active' : ''}" data-k="${k}">
-        <span class="no">${String(k + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span>
-        <h3>${esc(i.name)}</h3>
-        ${i.detail ? `<span class="detail">${esc(i.detail)}</span>` : ''}
-        <span class="price">${esc(rupiah(i.price))}</span>
-        <a class="btn" href="${esc(SITE.whatsapp + "?text=" + encodeURIComponent("Halo Guns N' Barrel, mau tanya " + i.name))}" aria-label="Tanya ${esc(i.name)} via WhatsApp">Tanya</a></li>`).join('')}</ul>
-    </div>`}
-    <p class="next-wrap"><a class="next" href="${esc(nx[0])}">Berikutnya: ${esc(nx[1])} &rarr;</a></p>
-  </section>`;
-}
 
 function renderAll() {
   document.querySelectorAll('[data-brand]').forEach((e) => { e.textContent = SITE.brand; });
   document.querySelectorAll('[data-sub]').forEach((e) => { e.textContent = SITE.sub; });
   const pitch = $('#pitch'); if (pitch) pitch.textContent = SITE.tagline;
-
-  const a = $('#tour-a'), b = $('#tour-b');
-  const [s, p, t] = ['Senapan', 'Peluru', 'Teleskop'].map((id) => CATEGORIES.find((c) => c.id === id));
-  if (a && s) a.innerHTML = sectionHTML(s, false);
-  if (b) b.innerHTML = [p && sectionHTML(p, true), t && sectionHTML(t, false)].filter(Boolean).join('');
 
   const sharp = CATALOG.filter((i) => i.sharp), minS = lowest(sharp);
   const sl = $('#sharp-list');
@@ -268,7 +173,7 @@ function setupShowcase() {
   const go = async () => {
     if (started) return; started = true;
     try {
-      const m = await import('./showcase.js?v=20261217b');
+      const m = await import('./showcase.js?v=20261217c');
       m.initShowcase(host, { mode: 'scroll' });
     } catch (e) {
       console.warn('[showcase]', e);
@@ -345,7 +250,6 @@ safe('story', () => {
 
 /* ---------- boot (each step isolated) ---------- */
 safe('render', renderAll);
-safe('carousel', setupCarousel);
 safe('belajar', setupBelajar);
 safe('peta', setupPeta);
 safe('observers', setupObservers);
@@ -359,7 +263,7 @@ safe('showcase', setupShowcase);
   loader.mark('three');
   if (threeOk) {
     try {
-      const { initHero } = await import('./hero.js?v=20261217b');
+      const { initHero } = await import('./hero.js?v=20261217c');
       heroApi = initHero(document.getElementById('hero-canvas'));
       onScroll();
     } catch (e) {

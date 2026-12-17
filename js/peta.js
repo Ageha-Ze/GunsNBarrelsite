@@ -1,18 +1,44 @@
 // "Peta produk": katalog berbentuk peta pulau. Klik pulau -> kamera mendekat ke kategori,
 // klik produk -> kamera mendekat ke produk. Tanpa library; kamera = CSS transform.
-import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261217b';
+import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261217c';
 
 // Dua tata letak peta: lebar (desktop) dan tinggi (HP), supaya produk tetap besar di layar sempit.
 const LAYOUTS = {
-  wide: { w: 3200, h: 1650, Z: 190, islands: {
+  wide: { w: 3300, h: 1700, Z: 190, islands: {
     Senapan: { cx: 1000, cy: 540, cols: 4, cw: 400, ch: 300, box: [330, 230] },
-    Peluru: { cx: 2560, cy: 560, cols: 4, cw: 240, ch: 240, box: [180, 190] },
-    Teleskop: { cx: 1880, cy: 1290, cols: 2, cw: 340, ch: 270, box: [280, 210] } } },
+    Peluru: { cx: 2640, cy: 560, cols: 4, cw: 240, ch: 240, box: [180, 190] },
+    Teleskop: { cx: 1760, cy: 1340, cols: 2, cw: 340, ch: 270, box: [280, 210] } } },
   tall: { w: 1240, h: 3800, Z: 240, islands: {
     Senapan: { cx: 620, cy: 840, cols: 2, cw: 440, ch: 300, box: [350, 230] },
     Peluru: { cx: 620, cy: 2310, cols: 3, cw: 270, ch: 240, box: [200, 190] },
     Teleskop: { cx: 620, cy: 3450, cols: 2, cw: 340, ch: 270, box: [280, 210] } } },
 };
+
+// Bentuk pulau organik (bukan elips polos): kontur bergelombang, deterministik per pulau.
+const TINT = { Senapan: ['#3d2c1f', '#241a13', '#7a5535'], Peluru: ['#3a3d42', '#23252a', '#8d9196'], Teleskop: ['#28323d', '#171d24', '#6f8aa6'] };
+function blobPath(cx, cy, rx, ry, seed, k) {
+  const r = rng(seed), p = [r() * 6.28, r() * 6.28, r() * 6.28], N = 140; let d = '';
+  for (let i = 0; i < N; i++) {
+    const t = (i / N) * Math.PI * 2;
+    const f = (1.045 + 0.03 * Math.sin(2 * t + p[0]) + 0.025 * Math.sin(3 * t + p[1]) + 0.018 * Math.sin(5 * t + p[2])) * k;
+    d += (i ? 'L' : 'M') + (cx + rx * f * Math.cos(t)).toFixed(1) + ',' + (cy + ry * f * Math.sin(t)).toFixed(1);
+  }
+  return d + 'Z';
+}
+function terrainSVG(islands, WORLD) {
+  const defs = Object.keys(islands).map((id) => `<radialGradient id="pt-g-${id}" cx="50%" cy="45%" r="62%"><stop offset="0" stop-color="${TINT[id][0]}"/><stop offset="1" stop-color="${TINT[id][1]}"/></radialGradient>`).join('');
+  const body = Object.entries(islands).map(([id, g], n) => {
+    const seed = 31 + n * 53, c = TINT[id][2];
+    return `<g>
+      <path d="${blobPath(g.cx, g.ey, g.rx, g.ry, seed, 1.2)}" fill="none" stroke="${c}" stroke-opacity=".10" stroke-width="3"/>
+      <path d="${blobPath(g.cx, g.ey, g.rx, g.ry, seed, 1.1)}" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="3"/>
+      <path d="${blobPath(g.cx, g.ey, g.rx, g.ry, seed, 1)}" fill="url(#pt-g-${id})" stroke="${c}" stroke-opacity=".55" stroke-width="4"/>
+      <path d="${blobPath(g.cx, g.ey, g.rx, g.ry, seed, .9)}" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="2"/>
+      <path d="${blobPath(g.cx, g.ey, g.rx, g.ry, seed, .78)}" fill="none" stroke="${c}" stroke-opacity=".10" stroke-width="2"/>
+    </g>`;
+  }).join('');
+  return `<svg class="pt-terrain" viewBox="0 0 ${WORLD.w} ${WORLD.h}" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
+}
 const rupiah = (n) => (n == null ? 'Tanya harga' : 'Rp ' + n.toLocaleString('id-ID'));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +82,6 @@ export function setupPeta() {
   const lines = Object.values(islands);
   const svg = `<svg class="pt-lines" viewBox="0 0 ${WORLD.w} ${WORLD.h}" aria-hidden="true"><path d="M${lines[0].cx},${lines[0].cy} Q${(lines[0].cx + lines[1].cx) / 2},${Math.min(lines[0].cy, lines[1].cy) - 120} ${lines[1].cx},${lines[1].cy} T${lines[2].cx},${lines[2].cy}" /></svg>`;
   const islandHTML = Object.entries(islands).map(([id, g]) => `
-    <div class="pt-island" style="left:${g.cx}px;top:${g.ey}px;width:${g.rx * 2}px;height:${g.ry * 2}px"></div>
     <button type="button" class="pt-ilabel" data-island="${id}" style="left:${g.cx}px;top:${g.ey - g.ry + 4}px" aria-label="Lihat kategori ${esc(g.name)}, ${g.n} barang">
       <span class="pt-iname">${esc(g.name)}</span><span class="pt-icount">${g.n} barang</span></button>`).join('');
   const nodeHTML = nodes.map((n, k) => `
@@ -64,7 +89,7 @@ export function setupPeta() {
       <img src="${esc(n.it.img)}" width="${n.it.iw || ''}" height="${n.it.ih || ''}" alt="" loading="lazy" decoding="async">
       <span class="pt-tag">${esc(n.it.name)}</span></button>`).join('');
   world.style.width = WORLD.w + 'px'; world.style.height = WORLD.h + 'px';
-  world.innerHTML = svg + islandHTML + nodeHTML;
+  world.innerHTML = terrainSVG(islands, WORLD) + svg + islandHTML + nodeHTML;
   }
   build();
 
@@ -152,6 +177,25 @@ export function setupPeta() {
     if (e.key === 'Escape' && view.mode !== 'world') { e.preventDefault(); back(); }
     else if (view.mode === 'product' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); }
   });
+
+  // --- mode Peta / Daftar (satu section katalog, bukan dua) ---
+  const listSec = document.getElementById('katalog'), wrap = root.querySelector('.pt-stagewrap'), desc = root.querySelector('#pt-desc');
+  const modeBtns = [...root.querySelectorAll('.pt-mode')];
+  function setMode(m, scroll) {
+    const list = m === 'list';
+    wrap.hidden = list; if (listSec) listSec.hidden = !list; nav.hidden = list;
+    if (list) backBtn.hidden = true; else apply(true);
+    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    if (desc) desc.hidden = list;
+    if (scroll) root.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  }
+  modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode, false)));
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href="#katalog"]'); if (!a) return;
+    e.preventDefault(); setMode('list', true);
+  });
+  window.addEventListener('hashchange', () => { if (location.hash === '#katalog') setMode('list', true); else if (location.hash === '#peta') setMode('map', false); });
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const m = narrowNow() ? 'tall' : 'wide'; if (m !== mode) { mode = m; WORLD = LAYOUTS[m]; build(); view = { mode: 'world', cat: null, k: null }; } apply(true); }, 80); }).observe(stage);
   apply(true);
+  if (location.hash === '#katalog') setMode('list', true);
 }

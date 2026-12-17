@@ -18,15 +18,15 @@
 <meta name="twitter:card" content="summary">
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter-tight-latin-600-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/pirata-one-latin-400-normal.woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=20261217b">
-<link rel="stylesheet" href="css/style.css?v=20261217b">
-<link rel="stylesheet" href="css/showcase.css?v=20261217b">
-<link rel="stylesheet" href="css/belajar.css?v=20261217b">
-<link rel="stylesheet" href="css/peta.css?v=20261217b">
+<link rel="stylesheet" href="css/fonts.css?v=20261217c">
+<link rel="stylesheet" href="css/style.css?v=20261217c">
+<link rel="stylesheet" href="css/showcase.css?v=20261217c">
+<link rel="stylesheet" href="css/belajar.css?v=20261217c">
+<link rel="stylesheet" href="css/peta.css?v=20261217c">
 <script type="importmap">{"imports":{
  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/main.js?v=20261217b"></script>
+<script type="module" src="js/main.js?v=20261217c"></script>
 </head>
 <body>
 <div id="loader" class="loader" role="status" aria-live="polite">
@@ -37,7 +37,7 @@
   </div>
 </div>
 
-<a class="skip" href="#katalog">Lewati ke katalog</a>
+<a class="skip" href="#peta">Lewati ke katalog</a>
 <header class="nav" id="nav">
   <a class="wordmark" href="#top"><img src="img/logo-160.png" width="40" height="40" alt=""><span><b data-brand>Guns N' Barrel</b><small data-sub>Airgun Seeker</small></span></a>
   <nav aria-label="Navigasi utama">
@@ -61,39 +61,11 @@
         <p class="hl hl-2 pitch">Senapan angin, peluru, teleskop.</p>
         <p class="hl hl-3 pitch pitch2">Pilihan yang sudah kami coba sendiri.</p>
         <div class="hl hl-4 cta-row">
-          <a class="btn btn-primary" href="#tur-senapan">Gulir untuk tur</a>
-          <a class="btn" href="#katalog">Lihat semua katalog</a>
+          <a class="btn btn-primary" href="#peta">Jelajahi katalog</a>
+          <a class="btn" href="#katalog">Daftar harga</a>
         </div>
       </div>
       <div class="scroll-hint" aria-hidden="true">gulir</div>
-    </div>
-  </section>
-
-  <div id="tour-a"></div>
-
-  <section class="tour murah" id="murah-oke" data-tour data-tourname="Barang murah tapi oke punya">
-    <div class="murah-head">
-      <div class="reveal">
-        <p class="idx">_02_</p>
-        <h2>Barang murah tapi oke punya</h2>
-        <p class="tagline">Mekanik sederhana → gampang dirawat</p>
-        <p class="desc">Sharp Innova adalah senapan angin pompa buatan Jepang. Mekaniknya sederhana, gampang dirawat, dan suku cadangnya mudah dicari. Geser, putar, dan bongkar modelnya di bawah — semua bagian berlabel.</p>
-      </div>
-      <div class="reveal sharp-list" id="sharp-list"></div>
-      <div class="reveal sharp-gallery" id="sharp-gallery"></div>
-    </div>
-    <div id="showcase-scrolly"></div>
-    <p class="next-wrap wrap-pad"><a class="next" href="#tur-peluru">Berikutnya: Peluru &rarr;</a></p>
-  </section>
-
-  <div id="tour-b"></div>
-
-  <section class="etalase" id="etalase">
-    <div class="wrap">
-      <p class="idx">_etalase_</p>
-      <h2>Etalase kami</h2>
-      <p class="desc">Sebagian barang yang dipajang di toko.</p>
-      <div class="etalase-grid" id="etalase-grid"></div>
     </div>
   </section>
 
@@ -101,8 +73,8 @@
     <div class="wrap">
       <p class="idx">_katalog_</p>
       <h2 id="pt-h2">Jelajahi katalog</h2>
-      <p class="desc">Pilih pulau kategori, lalu ketuk produknya untuk mendekat. Mau versi daftar yang bisa dicari dan diurutkan? <a href="#katalog">Lihat semua katalog</a>.</p>
-      <div class="pt-bar"><div class="pt-nav" id="pt-nav" role="group" aria-label="Pilih kategori"></div><button type="button" class="btn pt-back" id="pt-back" hidden></button></div>
+      <p class="desc" id="pt-desc">Pilih pulau kategori, lalu ketuk produknya untuk mendekat. Lebih suka daftar yang bisa dicari dan diurutkan? Pindah ke mode Daftar.</p>
+      <div class="pt-bar"><div class="pt-modes" role="group" aria-label="Mode tampilan"><button type="button" class="pt-mode" data-mode="map" aria-pressed="true">Peta</button><button type="button" class="pt-mode" data-mode="list" aria-pressed="false">Daftar</button></div><div class="pt-nav" id="pt-nav" role="group" aria-label="Pilih kategori"></div><button type="button" class="btn pt-back" id="pt-back" hidden></button></div>
     </div>
     <div class="pt-stagewrap">
       <div class="pt-stage" id="pt-stage" data-view="world">
@@ -115,10 +87,8 @@
     </div>
   </section>
 
-  <section class="listing" id="katalog">
+  <section class="listing" id="katalog" aria-label="Daftar semua katalog" hidden>
     <div class="wrap">
-      <p class="idx">_katalog_</p>
-      <h2>Semua katalog</h2>
       <div class="toolbar">
         <div class="chips" id="chips" role="group" aria-label="Saring kategori"></div>
         <div class="tools">
@@ -136,6 +106,30 @@
       <div id="list-groups"></div>
     </div>
   </section>
+  <section class="tour murah" id="murah-oke" data-tour data-tourname="Barang murah tapi oke punya">
+    <div class="murah-head">
+      <div class="reveal">
+        <p class="idx">_02_</p>
+        <h2>Barang murah tapi oke punya</h2>
+        <p class="tagline">Mekanik sederhana → gampang dirawat</p>
+        <p class="desc">Sharp Innova adalah senapan angin pompa buatan Jepang. Mekaniknya sederhana, gampang dirawat, dan suku cadangnya mudah dicari. Geser, putar, dan bongkar modelnya di bawah — semua bagian berlabel.</p>
+      </div>
+      <div class="reveal sharp-list" id="sharp-list"></div>
+      <div class="reveal sharp-gallery" id="sharp-gallery"></div>
+    </div>
+    <div id="showcase-scrolly"></div>
+    <p class="next-wrap wrap-pad"><a class="next" href="#etalase">Berikutnya: Etalase kami &rarr;</a></p>
+  </section>
+
+  <section class="etalase" id="etalase">
+    <div class="wrap">
+      <p class="idx">_etalase_</p>
+      <h2>Etalase kami</h2>
+      <p class="desc">Sebagian barang yang dipajang di toko.</p>
+      <div class="etalase-grid" id="etalase-grid"></div>
+    </div>
+  </section>
+
   <section class="ngulik" id="ngulik" aria-labelledby="ng-h2">
     <div class="wrap">
       <p class="idx">_ngulik_</p>
@@ -170,7 +164,7 @@
     <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
     <div class="cta-row">
       <a class="btn btn-primary btn-lg" id="wa-main" href="#kontak">Chat via WhatsApp</a>
-      <a class="btn" href="#katalog">Lihat katalog</a>
+      <a class="btn" href="#peta">Lihat katalog</a>
       <a class="btn" href="#top">Kembali ke atas</a>
     </div>
     <p class="credit">Guns N' Barrel — Airgun Seeker. Digambar langsung di browser dengan three.js — tanpa foto, tanpa model 3D.</p>
