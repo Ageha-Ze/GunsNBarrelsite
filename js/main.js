@@ -1,5 +1,6 @@
-import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261216f';
-import { setupBelajar } from './belajar.js?v=20261216f';
+import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261217b';
+import { setupBelajar } from './belajar.js?v=20261217b';
+import { setupPeta } from './peta.js?v=20261217b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -267,7 +268,7 @@ function setupShowcase() {
   const go = async () => {
     if (started) return; started = true;
     try {
-      const m = await import('./showcase.js?v=20261216f');
+      const m = await import('./showcase.js?v=20261217b');
       m.initShowcase(host, { mode: 'scroll' });
     } catch (e) {
       console.warn('[showcase]', e);
@@ -320,7 +321,9 @@ function storyFrame() {
   const fab = $('#fab');
   if (fab) {
     const m = $('#murah-oke'); const mr = m ? m.getBoundingClientRect() : null;
-    const inShowcase = innerWidth <= 820 && mr && mr.top < vh * 0.9 && mr.bottom > vh * 0.1;
+    const pe = $('#pt-stage'); const pr = pe ? pe.getBoundingClientRect() : null;
+    const inMap = innerWidth <= 820 && pr && pr.top < vh * 0.7 && pr.bottom > vh * 0.3;
+    const inShowcase = (innerWidth <= 820 && mr && mr.top < vh * 0.9 && mr.bottom > vh * 0.1) || inMap;
     const show = scrollY > vh * 0.9 && !inShowcase;
     if (fab.hidden === show) fab.hidden = !show;
   }
@@ -344,6 +347,7 @@ safe('story', () => {
 safe('render', renderAll);
 safe('carousel', setupCarousel);
 safe('belajar', setupBelajar);
+safe('peta', setupPeta);
 safe('observers', setupObservers);
 safe('showcase', setupShowcase);
 
@@ -355,7 +359,7 @@ safe('showcase', setupShowcase);
   loader.mark('three');
   if (threeOk) {
     try {
-      const { initHero } = await import('./hero.js?v=20261216f');
+      const { initHero } = await import('./hero.js?v=20261217b');
       heroApi = initHero(document.getElementById('hero-canvas'));
       onScroll();
     } catch (e) {

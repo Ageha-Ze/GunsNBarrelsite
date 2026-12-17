@@ -18,14 +18,15 @@
 <meta name="twitter:card" content="summary">
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter-tight-latin-600-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/pirata-one-latin-400-normal.woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=20261216f">
-<link rel="stylesheet" href="css/style.css?v=20261216f">
-<link rel="stylesheet" href="css/showcase.css?v=20261216f">
-<link rel="stylesheet" href="css/belajar.css?v=20261216f">
+<link rel="stylesheet" href="css/fonts.css?v=20261217b">
+<link rel="stylesheet" href="css/style.css?v=20261217b">
+<link rel="stylesheet" href="css/showcase.css?v=20261217b">
+<link rel="stylesheet" href="css/belajar.css?v=20261217b">
+<link rel="stylesheet" href="css/peta.css?v=20261217b">
 <script type="importmap">{"imports":{
  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/main.js?v=20261216f"></script>
+<script type="module" src="js/main.js?v=20261217b"></script>
 </head>
 <body>
 <div id="loader" class="loader" role="status" aria-live="polite">
@@ -40,7 +41,7 @@
 <header class="nav" id="nav">
   <a class="wordmark" href="#top"><img src="img/logo-160.png" width="40" height="40" alt=""><span><b data-brand>Guns N' Barrel</b><small data-sub>Airgun Seeker</small></span></a>
   <nav aria-label="Navigasi utama">
-    <a href="#katalog">Katalog</a>
+    <a href="#peta">Katalog</a>
     <a href="#murah-oke"><span class="long">Murah tapi oke</span><span class="short">Murah oke</span></a>
     <a href="#ngulik">Ngulik</a>
     <a href="#kontak">Kontak</a>
@@ -93,6 +94,24 @@
       <h2>Etalase kami</h2>
       <p class="desc">Sebagian barang yang dipajang di toko.</p>
       <div class="etalase-grid" id="etalase-grid"></div>
+    </div>
+  </section>
+
+  <section class="peta" id="peta" aria-labelledby="pt-h2">
+    <div class="wrap">
+      <p class="idx">_katalog_</p>
+      <h2 id="pt-h2">Jelajahi katalog</h2>
+      <p class="desc">Pilih pulau kategori, lalu ketuk produknya untuk mendekat. Mau versi daftar yang bisa dicari dan diurutkan? <a href="#katalog">Lihat semua katalog</a>.</p>
+      <div class="pt-bar"><div class="pt-nav" id="pt-nav" role="group" aria-label="Pilih kategori"></div><button type="button" class="btn pt-back" id="pt-back" hidden></button></div>
+    </div>
+    <div class="pt-stagewrap">
+      <div class="pt-stage" id="pt-stage" data-view="world">
+        <div class="pt-bg" aria-hidden="true"></div>
+        <div class="pt-world" id="pt-world"></div>
+        <aside class="pt-panel" id="pt-panel" hidden aria-label="Detail produk"></aside>
+        <p class="pt-hint" aria-hidden="true">Ketuk pulau atau produk</p>
+        <p class="sr-only" id="pt-live" aria-live="polite"></p>
+      </div>
     </div>
   </section>
 

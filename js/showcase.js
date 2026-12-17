@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildRifle, GROUP_COLORS, GROUP_LABELS } from './rifle.js?v=20261216f';
+import { buildRifle, GROUP_COLORS, GROUP_LABELS } from './rifle.js?v=20261217b';
 
 /* ------------------------------------------------------------------ */
 /* Timeline constants (seconds)                                        */
