@@ -13,20 +13,20 @@ const PI = Math.PI;
 // Design coordinates: X along the rifle (muzzle +X), Y up with Y = 0 on the compression tube axis.
 // All outlines below are traced from the real rifle's side-view photo (img/cut/10.webp, deskewed, scaled to 9.6 units long).
 const TY = 0;                                      // compression tube axis height
-const RT = 0.082;                                  // compression tube radius (traced)
-const RB = 0.104;                                  // barrel radius (traced)
-const BY = 0.20;                                   // barrel (bore) axis height (traced)
-const K = 0.38;                                    // radial scale of valve / pump internals (old tube r = 0.2 -> new inner r)
-const PIVOT = new THREE.Vector3(2.46, -0.20, 0);   // pump arm hinge at its FRONT end (design coordinates)
+const RT = 0.075;                                  // compression tube radius (traced)
+const RB = 0.075;                                  // barrel radius (traced)
+const BY = 0.15;                                   // barrel (bore) axis height (traced)
+const K = 0.36;                                    // radial scale of valve / pump internals (old tube r = 0.2 -> new inner r)
+const PIVOT = new THREE.Vector3(2.85, -0.20, 0);   // pump arm hinge at its FRONT end (design coordinates)
 const OPEN_ANGLE = 0.85;                           // ~49 deg (arm 2.2 long: rear end drops ~1.65 units)
 
 // Traced wood outlines (design coordinates).
 const ARM_PTS = [[1.200,-0.390],[1.600,-0.393],[2.000,-0.388],[2.250,-0.372],[2.430,-0.364],[2.500,-0.352],[2.538,-0.327],[2.559,-0.284],[2.561,-0.233],[2.549,-0.114],[2.531,-0.071],[2.493,-0.053],[1.500,-0.005],[1.000,0.020],[0.520,0.046],[0.491,0.041],[0.460,0.006],[0.337,-0.281],[0.318,-0.343],[0.325,-0.366],[0.335,-0.373],[0.410,-0.378],[0.612,-0.382],[0.900,-0.386]];
-const STOCK_PTS = [[-4.652,-1.265],[-4.604,-1.261],[-4.507,-1.236],[-4.365,-1.186],[-4.079,-1.136],[-3.950,-1.101],[-3.836,-1.089],[-3.684,-1.037],[-3.536,-1.015],[-3.424,-0.981],[-3.070,-0.927],[-2.884,-0.923],[-2.735,-0.893],[-2.651,-0.893],[-2.584,-0.902],[-2.447,-0.964],[-2.247,-1.018],[-2.127,-1.031],[-2.060,-1.030],[-2.017,-1.011],[-1.994,-0.988],[-1.862,-0.749],[-1.821,-0.694],[-1.738,-0.605],[-1.644,-0.529],[-1.558,-0.471],[-1.484,-0.428],[-1.375,-0.377],[-1.309,-0.358],[-1.206,-0.343],[-0.879,-0.329],[-0.830,-0.337],[-0.722,-0.383],[-0.587,-0.402],[-0.104,-0.404],[0.240,-0.394],[0.282,-0.376],[0.318,-0.323],[0.433,-0.052],[0.444,0.007],[0.432,0.027],[0.408,0.039],[0.326,0.047],[-0.500,0.045],[-1.337,0.050],[-1.500,0.042],[-1.600,0.030],[-1.642,0.017],[-2.116,-0.197],[-2.165,-0.213],[-2.216,-0.219],[-2.283,-0.211],[-2.345,-0.182],[-2.423,-0.116],[-2.479,-0.030],[-2.502,-0.006],[-2.529,0.010],[-2.577,0.020],[-3.009,-0.003],[-3.407,-0.015],[-3.544,-0.029],[-4.445,-0.058],[-4.617,-0.076],[-4.664,-0.092],[-4.704,-0.122],[-4.731,-0.164],[-4.756,-0.228],[-4.779,-0.347],[-4.804,-0.690],[-4.801,-0.966],[-4.768,-1.170],[-4.749,-1.215],[-4.728,-1.239],[-4.700,-1.254]];
+const STOCK_PTS = [[0.506,-0.075],[0.482,-0.075],[0.104,-0.075],[0.064,-0.075],[-0.038,-0.075],[-0.109,-0.075],[-0.180,-0.075],[-0.267,-0.075],[-0.496,-0.075],[-0.606,-0.075],[-0.803,-0.075],[-0.961,-0.075],[-1.056,-0.123],[-1.324,-0.115],[-1.403,-0.075],[-1.584,-0.083],[-1.702,-0.154],[-1.947,-0.359],[-2.042,-0.415],[-2.144,-0.446],[-2.278,-0.422],[-2.420,-0.304],[-3.485,-0.328],[-4.652,-0.415],[-4.676,-0.438],[-4.676,-0.564],[-4.597,-1.471],[-4.565,-1.503],[-4.344,-1.463],[-3.138,-1.116],[-2.751,-1.022],[-2.491,-1.014],[-2.144,-1.077],[-1.994,-1.085],[-1.939,-1.038],[-1.805,-0.785],[-1.789,-0.714],[-1.758,-0.683],[-1.631,-0.612],[-1.505,-0.596],[-1.284,-0.517],[-1.072,-0.517],[-0.977,-0.549],[-0.827,-0.549],[-0.780,-0.533],[-0.725,-0.549],[0.387,-0.525],[0.427,-0.509],[0.482,-0.446]];
 // Hooded front sight silhouette (two ears with a notch), traced.
 const SIGHT_PTS = [[4.696,0.287],[4.678,0.339],[4.644,0.408],[4.644,0.530],[4.626,0.556],[4.557,0.556],[4.505,0.513],[4.487,0.408],[4.435,0.408],[4.418,0.495],[4.383,0.547],[4.313,0.556],[4.261,0.530],[4.235,0.443],[4.192,0.356],[4.122,0.304],[4.122,0.269]];
-const RCV = { x0: -1.40, x1: 0.213, y0: 0.069, y1: 0.330 };   // receiver box (traced)
-const GUARD = { cx: -0.935, top: -0.38, bottom: -0.72, half: 0.275 };   // trigger guard loop centre-line (traced)
+const RCV = { x0: -1.40, x1: 0.213, y0: -0.075, y1: 0.225 };   // receiver box (traced)
+const GUARD = { cx: -0.935, top: -0.53, bottom: -0.87, half: 0.275 };   // trigger guard loop centre-line (traced)
 
 /* ------------------------------------------------------------------ */
 /* Materials                                                           */
@@ -333,7 +333,7 @@ function buildBarrel(P, c) {
   // thin raised rail on the receiver top + brass rear sight leaf
   P.add(bevExtrude(rrect(-1.36, RCV.y1 - 0.01, -0.10, RCV.y1 + 0.02, 0.01), 0.12, 0.01, c), 'blued');
   if (c.high) for (let i = 0; i < 9; i++) P.add(new THREE.BoxGeometry(0.03, 0.01, 0.125), 'slot', [-1.28 + i * 0.13, RCV.y1 + 0.02, 0]);
-  const leaf = shapeFromPts([[-0.86, 0.335], [-0.98, 0.375], [-1.08, 0.40], [-1.2, 0.425], [-1.32, 0.43], [-1.32, 0.335]]);
+  const leaf = shapeFromPts([[-0.86, 0.335], [-0.98, 0.375], [-1.08, 0.40], [-1.2, 0.425], [-1.32, 0.43], [-1.32, 0.335]], 0, 0.11);
   P.add(bevExtrude(leaf, 0.06, 0.008, c), 'bluedPlate');
   P.add(cylZ(0.04, 0.12, 14).rotateZ(PI / 2), 'blued', [RCV.x0 - 0.05, BY - 0.01, 0]);
 }
@@ -356,9 +356,8 @@ function buildFrontUnit(P, c) {
 
 function buildArm(P, c) {
   // pivot-local coords (hinge at the FRONT end, wood extends to -X): plain flat rectangular pump handle, square ends, two small holes
-  const x0 = 0.46 - PIVOT.x, x1 = 2.56 - PIVOT.x, y0 = -0.40 - PIVOT.y, y1 = -0.11 - PIVOT.y;
+  const x0 = 0.60 - PIVOT.x, x1 = 2.87 - PIVOT.x, y0 = -0.525 - PIVOT.y, y1 = -0.075 - PIVOT.y;
   P.add(smoothNormals(bevExtrude(rrect(x0, y0, x1, y1, 0.02), 0.30, 0.025, c, 0.03)), 'walnutB');
-  for (const s of [1, -1]) for (const x of [x0 + 0.55, x1 - 0.55]) P.add(cylZ(0.022, 0.012, 12), 'slot', [x, (y0 + y1) / 2 + 0.03, s * 0.152]);
 }
 
 // Stock thickness taper (z): full at the butt, slimmer from the wrist forward.
@@ -379,8 +378,8 @@ function buildStock(P, c) {
 function buildGuard(P, c) {
   // rounded loop (tube along a rounded path) + flat strap under the wood
   const { cx, top, bottom, half } = GUARD;
-  const pts = [[cx - half, top + 0.03], [cx - half, -0.52], [cx - half + 0.045, -0.63], [cx - 0.11, bottom + 0.03],
-    [cx, bottom], [cx + 0.11, bottom + 0.03], [cx + half - 0.045, -0.63], [cx + half, -0.52], [cx + half, top + 0.03]]
+  const pts = [[cx - half, top + 0.03], [cx - half, -0.67], [cx - half + 0.045, -0.78], [cx - 0.11, bottom + 0.03],
+    [cx, bottom], [cx + 0.11, bottom + 0.03], [cx + half - 0.045, -0.78], [cx + half, -0.67], [cx + half, top + 0.03]]
     .map((p) => new THREE.Vector3(p[0], p[1], 0));
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   P.add(new THREE.TubeGeometry(curve, c.high ? 56 : 24, 0.023, c.high ? 10 : 6, false), 'blued');
@@ -388,9 +387,9 @@ function buildGuard(P, c) {
 }
 
 function buildTrigger(P, c) {
-  const s = shapeFromPts([[-0.96, -0.30], [-1.04, -0.30], [-1.04, -0.43], [-1.015, -0.54], [-0.985, -0.585], [-0.955, -0.565], [-0.975, -0.46], [-0.955, -0.40]]);
+  const s = shapeFromPts([[-0.96, -0.30], [-1.04, -0.30], [-1.04, -0.43], [-1.015, -0.54], [-0.985, -0.585], [-0.955, -0.565], [-0.975, -0.46], [-0.955, -0.40]], 0, 0.14);
   P.add(bevExtrude(s, 0.035, 0.007, c), 'blued');
-  if (c.high) P.add(cylZ(0.016, 0.07, 14), 'steelDark', [-1.0, -0.32, 0]);
+  if (c.high) P.add(cylZ(0.016, 0.07, 14), 'steelDark', [-1.0, -0.46, 0]);
 }
 
 function buildSear(P, c) {
