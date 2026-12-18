@@ -325,11 +325,14 @@ function buildBarrel(P, c) {
   P.add(latheX([[4.70, 0], [4.70, 0.058], [4.78, 0.055], [4.80, 0.042], [4.80, 0]], S), 'blued', [0, BY, 0]);
   P.add(new THREE.CircleGeometry(0.03, c.seg2).rotateY(PI / 2), 'slot', [4.801, BY, 0]);
   // small hooded front sight (traced silhouette: two ears with a notch)
-  // round knurled front sight hood sitting on the muzzle end, on a small block
-  P.add(new THREE.CylinderGeometry(0.14, 0.15, 0.16, c.high ? 20 : 12), 'blued', [4.60, BY + RB + 0.075, 0]);
-  P.add(new THREE.CylinderGeometry(0.115, 0.115, 0.07, c.high ? 20 : 12), 'bluedPlate', [4.60, BY + RB + 0.185, 0]);
-  if (c.high) for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; P.add(new THREE.BoxGeometry(0.012, 0.13, 0.012), 'slot', [4.60 + Math.cos(a) * 0.118, BY + RB + 0.075, Math.sin(a) * 0.118]); }
-  P.add(new THREE.BoxGeometry(0.30, 0.09, 0.2), 'bluedPlate', [4.58, BY - RB - 0.02, 0]);
+  // muzzle clamp block spanning both tubes + knurled front-sight hood on top (from reference photos)
+  const yb = TY - RT - 0.012, yt = BY + RB + 0.012;
+  P.add(bevExtrude(rrect(4.31, yb, 4.68, yt, 0.045), 0.19, 0.012, c), 'bluedPlate');
+  P.add(bevExtrude(rrect(4.44, yt - 0.01, 4.64, yt + 0.16, 0.012), 0.17, 0.01, c), 'blued');
+  if (c.high) for (let i = 0; i < 4; i++) P.add(new THREE.BoxGeometry(0.012, 0.05, 0.176), 'slot', [4.475 + i * 0.05, yt + 0.145, 0]);
+  for (const s of [1, -1]) P.add(cylZ(0.014, 0.01, 12), 'steelDark', [4.60, yb + 0.07, s * 0.097]);
+  // pump link: flat wedge bar under the pump tube, thick at the handle end, thin at the muzzle
+  P.add(bevExtrude(shapeFromPts([[2.28, TY - RT], [2.86, TY - RT - 0.105], [4.32, TY - RT - 0.03], [4.32, TY - RT]]), 0.12, 0.01, c), 'bluedPlate');
   // thin raised rail on the receiver top + brass rear sight leaf
   P.add(bevExtrude(rrect(-1.36, RCV.y1 - 0.01, -0.10, RCV.y1 + 0.02, 0.01), 0.12, 0.01, c), 'blued');
   if (c.high) for (let i = 0; i < 9; i++) P.add(new THREE.BoxGeometry(0.03, 0.01, 0.125), 'slot', [-1.28 + i * 0.13, RCV.y1 + 0.02, 0]);
