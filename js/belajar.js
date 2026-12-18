@@ -1,6 +1,6 @@
 // Section edukasi "Ngulik Airgun": tab topik dan kamus kilat.
 // Isi ditulis sendiri berdasarkan modul belajar pemilik. Bukan nasihat hukum.
-import { SITE } from './catalog.js?v=20261218d';
+import { SITE } from './catalog.js?v=20261218e';
 
 const TOPICS = [
   {

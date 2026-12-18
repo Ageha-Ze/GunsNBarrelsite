@@ -17,8 +17,8 @@ const RT = 0.075;                                  // compression tube radius (t
 const RB = 0.075;                                  // barrel radius (traced)
 const BY = 0.15;                                   // barrel (bore) axis height (traced)
 const K = 0.36;                                    // radial scale of valve / pump internals (old tube r = 0.2 -> new inner r)
-const PIVOT = new THREE.Vector3(2.85, -0.20, 0);   // pump arm hinge at its FRONT end (design coordinates)
-const OPEN_ANGLE = 0.85;                           // ~49 deg (arm 2.2 long: rear end drops ~1.65 units)
+const PIVOT = new THREE.Vector3(4.34, -0.09, 0);   // pump arm hinge at its FRONT end (design coordinates)
+const OPEN_ANGLE = 0.55;                           // ~49 deg (arm 2.2 long: rear end drops ~1.65 units)
 
 // Traced wood outlines (design coordinates).
 const ARM_PTS = [[1.200,-0.390],[1.600,-0.393],[2.000,-0.388],[2.250,-0.372],[2.430,-0.364],[2.500,-0.352],[2.538,-0.327],[2.559,-0.284],[2.561,-0.233],[2.549,-0.114],[2.531,-0.071],[2.493,-0.053],[1.500,-0.005],[1.000,0.020],[0.520,0.046],[0.491,0.041],[0.460,0.006],[0.337,-0.281],[0.318,-0.343],[0.325,-0.366],[0.335,-0.373],[0.410,-0.378],[0.612,-0.382],[0.900,-0.386]];
@@ -332,7 +332,6 @@ function buildBarrel(P, c) {
   if (c.high) for (let i = 0; i < 4; i++) P.add(new THREE.BoxGeometry(0.012, 0.05, 0.176), 'slot', [4.475 + i * 0.05, yt + 0.145, 0]);
   for (const s of [1, -1]) P.add(cylZ(0.014, 0.01, 12), 'steelDark', [4.60, yb + 0.07, s * 0.097]);
   // pump link: flat wedge bar under the pump tube, thick at the handle end, thin at the muzzle
-  P.add(bevExtrude(shapeFromPts([[2.28, TY - RT], [2.86, TY - RT - 0.105], [4.32, TY - RT - 0.03], [4.32, TY - RT]]), 0.12, 0.01, c), 'bluedPlate');
   // thin raised rail on the receiver top + brass rear sight leaf
   P.add(bevExtrude(rrect(-1.36, RCV.y1 - 0.01, -0.10, RCV.y1 + 0.02, 0.01), 0.12, 0.01, c), 'blued');
   if (c.high) for (let i = 0; i < 9; i++) P.add(new THREE.BoxGeometry(0.03, 0.01, 0.125), 'slot', [-1.28 + i * 0.13, RCV.y1 + 0.02, 0]);
@@ -351,10 +350,6 @@ function buildBarrel(P, c) {
 function buildTube(P, c) {
   P.add(latheX(tubeLoop(-1.30, 4.68, RT, RT - 0.018, 0.008), c.seg), 'blued', [0, TY, 0]);
   if (c.high) for (const x of [1.3, 3.6]) P.add(ringX(RT, 0.005, c.seg), 'bluedPlate', [x, TY, 0]);
-  // tiny dark hinge tabs on both sides of the arm's front end (flush with the wood side)
-  for (const s of [1, -1]) {
-    P.add(bevExtrude(rrect(PIVOT.x - 0.06, PIVOT.y + 0.01, PIVOT.x + 0.06, PIVOT.y + 0.12, 0.025), 0.012, 0.004, c), 'blued', [0, 0, s * 0.155]);
-  }
 }
 
 function buildFrontUnit(P, c) {
@@ -368,6 +363,8 @@ function buildArm(P, c) {
   // pivot-local coords (hinge at the FRONT end, wood extends to -X): plain flat rectangular pump handle, square ends, two small holes
   const x0 = 0.60 - PIVOT.x, x1 = 2.87 - PIVOT.x, y0 = -0.525 - PIVOT.y, y1 = -0.075 - PIVOT.y;
   P.add(smoothNormals(bevExtrude(rrect(x0, y0, x1, y1, 0.02), 0.30, 0.025, c, 0.03)), 'walnutB');
+  // pump link: flat wedge bar from the handle front up to the muzzle-block hinge; swings with the handle
+  P.add(bevExtrude(shapeFromPts([[2.28, TY - RT], [2.86, TY - RT - 0.105], [4.34, TY - RT - 0.03], [4.34, TY - RT]], PIVOT.x, PIVOT.y), 0.12, 0.01, c), 'bluedPlate');
 }
 
 // Stock thickness taper (z): full at the butt, slimmer from the wrist forward.
