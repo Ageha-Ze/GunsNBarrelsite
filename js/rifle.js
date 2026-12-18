@@ -56,8 +56,8 @@ function makeWoodTexture() {
   let seed = 1337;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const grad = g.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, '#9a5a2e'); grad.addColorStop(0.35, '#a8642f');
-  grad.addColorStop(0.65, '#a05d2c'); grad.addColorStop(1, '#935328');
+  grad.addColorStop(0, '#8f5b3a'); grad.addColorStop(0.35, '#9b6741');
+  grad.addColorStop(0.65, '#955f3c'); grad.addColorStop(1, '#8a5636');
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
   // broad, very subtle growth bands, long and straight
   for (let i = 0; i < 16; i++) {
@@ -304,12 +304,12 @@ function buildReceiver(P, c) {
   for (const s of [1, -1]) {
     // thin side plate (the perforated panel of the photo)
     P.add(bevExtrude(rrect(x0 + 0.07, y0 + 0.035, x1 - 0.09, y1 - 0.035, 0.02), 0.02, 0.006, c), 'bluedPlate', [0, 0, s * (W / 2 + 0.002)]);
-    if (c.high) {
-      for (const x of [x0 + 0.13, x1 - 0.17]) {
-        P.add(cylZ(0.016, 0.01, 18), 'steelDark', [x, (y0 + y1) / 2, s * (W / 2 + 0.008)]);
-        P.add(new THREE.BoxGeometry(0.03, 0.005, 0.004), 'slot', [x, (y0 + y1) / 2, s * (W / 2 + 0.0135)]);
-      }
-    }
+    // fine horizontal ribbing on the recessed panel + shield lock plate (reference photo)
+    const zf = s * (W / 2 + 0.0125);
+    if (c.high) for (let i = 0; i < 12; i++) P.add(new THREE.BoxGeometry(x1 - x0 - 0.32, 0.004, 0.004), 'bluedPlate', [(x0 + x1) / 2 - 0.02, y0 + 0.06 + i * 0.0105, zf]);
+    const sh = shapeFromPts([[-0.075, y1 - 0.045], [0.075, y1 - 0.045], [0.075, y1 - 0.09], [0.035, y1 - 0.15], [-0.035, y1 - 0.15], [-0.075, y1 - 0.09]], 0.77, 0);
+    P.add(bevExtrude(sh, 0.026, 0.006, c), 'bluedPlate', [0, 0, s * (W / 2 + 0.006)]);
+    P.add(new THREE.BoxGeometry(0.06, 0.012, 0.004), 'slot', [-0.77, y1 - 0.085, zf + s * 0.012]);
   }
   // bolt slot on the right side
   P.add(new THREE.BoxGeometry(0.5, 0.025, 0.012), 'slot', [-0.75, BY, -W / 2 - 0.0005]);
@@ -336,9 +336,16 @@ function buildBarrel(P, c) {
   // thin raised rail on the receiver top + brass rear sight leaf
   P.add(bevExtrude(rrect(-1.36, RCV.y1 - 0.01, -0.10, RCV.y1 + 0.02, 0.01), 0.12, 0.01, c), 'blued');
   if (c.high) for (let i = 0; i < 9; i++) P.add(new THREE.BoxGeometry(0.03, 0.01, 0.125), 'slot', [-1.28 + i * 0.13, RCV.y1 + 0.02, 0]);
-  const leaf = shapeFromPts([[-0.86, 0.335], [-0.98, 0.375], [-1.08, 0.40], [-1.2, 0.425], [-1.32, 0.43], [-1.32, 0.335]], 0, 0.11);
-  P.add(bevExtrude(leaf, 0.06, 0.008, c), 'bluedPlate');
-  P.add(cylZ(0.04, 0.12, 14).rotateZ(PI / 2), 'blued', [RCV.x0 - 0.05, BY - 0.01, 0]);
+  const leafOLD = shapeFromPts([[-0.86, 0.335], [-0.98, 0.375], [-1.08, 0.40], [-1.2, 0.425], [-1.32, 0.43], [-1.32, 0.335]], 0, 0.11);
+  // flip wire rear sight: knob + wire loop (reference photo)
+  const yr = RCV.y1 + 0.03;
+  P.add(cylZ(0.03, 0.05, 14).rotateX(0), 'blued', [-1.17, yr + 0.115, 0]);
+  const wire = new THREE.CatmullRomCurve3([[-1.40, yr, 0], [-1.41, yr + 0.2, 0], [-1.39, yr + 0.07, 0], [-1.17, yr + 0.115, 0], [-0.98, yr + 0.11, 0], [-0.95, yr + 0.04, 0], [-0.96, yr, 0]].map((p) => new THREE.Vector3(...p)));
+  P.add(new THREE.TubeGeometry(wire, c.high ? 40 : 16, 0.011, 6, false), 'bluedPlate');
+  P.add(new THREE.BoxGeometry(0.07, 0.03, 0.05), 'blued', [-1.40, yr, 0]);
+  // round threaded cap protruding from the rear of the receiver
+  P.add(latheX([[0, 0.068], [0.2, 0.068], [0.2, 0]], c.seg), 'blued', [RCV.x0 - 0.2, RCV.y1 - 0.10, 0]);
+  if (c.high) for (let k = 0; k < 4; k++) P.add(latheX(tubeLoop(0.012 + k * 0.04, 0.026 + k * 0.04, 0.072, 0.064, 0.003), c.seg), 'bluedPlate', [RCV.x0 - 0.2, RCV.y1 - 0.10, 0]);
 }
 
 function buildTube(P, c) {
@@ -373,7 +380,7 @@ function buildStock(P, c) {
   // traced stock + fore-stock: wedge-like, slim wrist, top line dropping from the receiver, semi-pistol grip underside
   let g = bevExtrude(shapeFromPts(STOCK_PTS), 0.36, 0.07, c, 0.08);
   const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) * stockZ(pos.getX(i)));
+  for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) * 0.92);
   g = smoothNormals(g);
   P.add(g, 'walnut');
 }
@@ -381,16 +388,15 @@ function buildStock(P, c) {
 function buildGuard(P, c) {
   // rounded loop (tube along a rounded path) + flat strap under the wood
   const { cx, top, bottom, half } = GUARD;
-  const pts = [[cx - half, top + 0.03], [cx - half, -0.67], [cx - half + 0.045, -0.78], [cx - 0.11, bottom + 0.03],
-    [cx, bottom], [cx + 0.11, bottom + 0.03], [cx + half - 0.045, -0.78], [cx + half, -0.67], [cx + half, top + 0.03]]
+  const pts = [[cx - half, top + 0.03], [cx - half, bottom + 0.1], [cx - half + 0.04, bottom + 0.03], [cx - half + 0.1, bottom], [cx + half - 0.1, bottom], [cx + half - 0.04, bottom + 0.03], [cx + half, bottom + 0.1], [cx + half, top + 0.03]]
     .map((p) => new THREE.Vector3(p[0], p[1], 0));
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-  P.add(new THREE.TubeGeometry(curve, c.high ? 56 : 24, 0.023, c.high ? 10 : 6, false), 'blued');
+  P.add(new THREE.TubeGeometry(curve, c.high ? 56 : 24, 0.016, c.high ? 10 : 6, false), 'blued');
   P.add(bevExtrude(rrect(cx - 0.52, top - 0.05, cx + 0.52, top + 0.005, 0.02), 0.09, 0.012, c), 'blued');
 }
 
 function buildTrigger(P, c) {
-  const s = shapeFromPts([[-0.96, -0.30], [-1.04, -0.30], [-1.04, -0.43], [-1.015, -0.54], [-0.985, -0.585], [-0.955, -0.565], [-0.975, -0.46], [-0.955, -0.40]], 0, 0.14);
+  const s = shapeFromPts([[-0.95, -0.30], [-1.05, -0.30], [-1.06, -0.43], [-1.03, -0.56], [-0.98, -0.68], [-0.94, -0.65], [-0.985, -0.50], [-0.94, -0.40]], 0, 0.14);
   P.add(bevExtrude(s, 0.035, 0.007, c), 'blued');
   if (c.high) P.add(cylZ(0.016, 0.07, 14), 'steelDark', [-1.0, -0.46, 0]);
 }
