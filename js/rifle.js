@@ -111,6 +111,12 @@ function makeWoodTexture() {
 
 function makeCtx(high) {
   const wood = makeWoodTexture();
+  // real photo of the Sharp Innova wood (stock + pump handle), projected in side view
+  let photo = null;
+  try {
+    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261219a', import.meta.url).href);
+    photo.colorSpace = THREE.SRGBColorSpace; photo.anisotropy = 4;
+  } catch (e) { photo = null; }
   const ctx = {
     high,
     seg: high ? 48 : 16,
@@ -118,8 +124,12 @@ function makeCtx(high) {
     curveSeg: high ? 24 : 8,
     bevSeg: high ? 4 : 3,
     wood,
-    textures: wood ? [wood] : [],
+    photo,
+    textures: [wood, photo].filter(Boolean),
     mat(key) {
+      if ((key === 'walnut' || key === 'walnutB') && ctx.photo) {
+        return new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: ctx.photo, metalness: 0, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.45 });
+      }
       if (key === 'walnut' || key === 'walnutB') {
         let map = wood;
         if (wood && key === 'walnutB') {                      // forend: own offset so its u range stays inside one tile
@@ -362,7 +372,7 @@ function buildFrontUnit(P, c) {
 function buildArm(P, c) {
   // pivot-local coords (hinge at the FRONT end, wood extends to -X): plain flat rectangular pump handle, square ends, two small holes
   const x0 = 0.60 - PIVOT.x, x1 = 2.87 - PIVOT.x, y0 = -0.525 - PIVOT.y, y1 = -0.075 - PIVOT.y;
-  P.add(smoothNormals(bevExtrude(rrect(x0, y0, x1, y1, 0.02), 0.30, 0.025, c, 0.03)), 'walnutB');
+  P.add(photoUV(smoothNormals(bevExtrude(rrect(x0, y0, x1, y1, 0.02), 0.30, 0.025, c, 0.03)), (x, y) => armUV(x + PIVOT.x, y + PIVOT.y)), 'walnutB');
   // pump link: flat wedge bar from the handle front up to the muzzle-block hinge; swings with the handle
   P.add(bevExtrude(shapeFromPts([[2.28, TY - RT], [2.86, TY - RT - 0.105], [4.34, TY - RT - 0.03], [4.34, TY - RT]], PIVOT.x, PIVOT.y), 0.12, 0.01, c), 'bluedPlate');
 }
@@ -373,12 +383,23 @@ function stockZ(x) {
   return 1 - 0.17 * ss(-3.9, -2.5, x);
 }
 
+// planar side-view UVs onto the wood photo atlas (see img/innova-wood.webp, 990x250 crop)
+function photoUV(g, f) {
+  const p = g.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const [u, v] = f(p.getX(i), p.getY(i)); uv[i * 2] = u; uv[i * 2 + 1] = v; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+const stockUV = (x, y) => [(28 + (x + 4.652) * 126.8 - 10) / 990, 1 - (327 - (y - 0.106) * 126.8 - 340) / 250];
+const armUV = (x, y) => [(691 + (x - 0.60) / 2.27 * 299 - 10) / 990, 1 - (364 + (-0.075 - y) / 0.41 * 75 - 340) / 250];
+
 function buildStock(P, c) {
   // traced stock + fore-stock: wedge-like, slim wrist, top line dropping from the receiver, semi-pistol grip underside
   let g = bevExtrude(shapeFromPts(STOCK_PTS), 0.36, 0.07, c, 0.08);
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) * 0.92);
   g = smoothNormals(g);
+  photoUV(g, stockUV);
   P.add(g, 'walnut');
 }
 
