@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildRifle, GROUP_COLORS, GROUP_LABELS } from './rifle.js?v=20261219b';
+import { buildRifle, GROUP_COLORS, GROUP_LABELS } from './rifle.js?v=20261219c';
 
 /* ------------------------------------------------------------------ */
 /* Timeline constants (seconds)                                        */
 /* ------------------------------------------------------------------ */
-const INTRO = 3, PUMP = 3, DIS = 1.8, HOLD = 10, REA = 1.0, END = 2;
+const INTRO = 3, PUMP = 3, HOLD = 10, END = 2;
+/* cinematic cast-off: parts launch in a rapid overlapping cascade (one every STAG s, each flight lasts DUR s) */
+const STAG = 0.34, DUR = 3.4, RSTAG = 0.14, RDUR = 1.6;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const HOLD_W = 2.2; /* scroll weight of the exploded-hold segment */
 const IDLE_RESUME_MS = 4000;
 const NARROW = 720;
@@ -388,19 +391,20 @@ function build(container, opts, loadingEl) {
 
   /* ---------- timeline ---------- */
   const tDis0 = INTRO + PUMP;
-  const tHoldStart = tDis0 + N * DIS;
+  const CAST = (N - 1) * STAG + DUR, REAT = (N - 1) * RSTAG + RDUR;
+  const tHoldStart = tDis0 + CAST;
   const tReaStart = tHoldStart + HOLD;
-  const tEnd = tReaStart + N * REA;
+  const tEnd = tReaStart + REAT;
   const total = tEnd + END;
 
   const boundaries = [0, INTRO];
-  for (let i = 0; i < N; i++) boundaries.push(tDis0 + i * DIS);
+  for (let k = 0; k < 3; k++) boundaries.push(tDis0 + CAST * k / 3);
   boundaries.push(tHoldStart, tReaStart, tEnd);
   const bnd = [...new Set(boundaries.map((b) => +b.toFixed(3)))].sort((a, b) => a - b);
 
-  for (let i = 0; i < N; i++) {
+  for (let k = 0; k < 3; k++) {
     const tk = el('i', 'sc-tick', ticks);
-    tk.style.left = ((tDis0 + i * DIS) / total * 100) + '%';
+    tk.style.left = ((tDis0 + CAST * k / 3) / total * 100) + '%';
   }
   [tHoldStart, tReaStart].forEach((tt) => {
     const tk = el('i', 'sc-tick sc-tick-major', ticks);
@@ -422,17 +426,16 @@ function build(container, opts, loadingEl) {
     st.m = 0; st.arc = 0; st.glow = 0;
     if (i < 0) return st;
     if (tt < tHoldStart) {
-      const u = (tt - tDis0 - i * DIS) / DIS;
+      const u = (tt - tDis0 - i * STAG) / DUR;
       if (u <= 0) return st;
       if (u >= 1) { st.m = 1; return st; }
-      const v = clamp01((u - 0.08) / 0.84);
-      st.m = ease(v); st.arc = Math.sin(Math.PI * v);
+      st.m = easeOut(u); st.arc = Math.sin(Math.PI * u);
       st.glow = Math.pow(Math.sin(Math.PI * u), 0.6);
     } else if (tt < tReaStart) {
       st.m = 1;
     } else {
       const j = N - 1 - i;
-      const u = (tt - tReaStart - j * REA) / REA;
+      const u = (tt - tReaStart - j * RSTAG) / RDUR;
       if (u <= 0) { st.m = 1; return st; }
       if (u >= 1) return st;
       st.m = 1 - ease(u); st.arc = Math.sin(Math.PI * u);
@@ -446,15 +449,15 @@ function build(container, opts, loadingEl) {
     if (d.step < 0) return 0;
     const i = d.step;
     if (tt < tHoldStart) {
-      const ts = tDis0 + i * DIS;
-      let a = smooth(ts + 0.5, ts + 1.1, tt);
-      if (i < N - 1) a *= 1 - smooth(ts + DIS, ts + DIS + 0.4, tt);
+      const ts = tDis0 + i * STAG + DUR * 0.4;
+      let a = smooth(ts, ts + 0.35, tt);
+      if (i < N - 1) a *= 1 - smooth(ts + 1.2, ts + 1.7, tt);
       return a;
     }
     if (tt < tReaStart) return 0;
     const j = N - 1 - i;
-    const ts = tReaStart + j * REA;
-    return smooth(ts - 0.2, ts + 0.15, tt) * (1 - smooth(ts + 0.65, ts + REA, tt));
+    const ts = tReaStart + j * RSTAG;
+    return smooth(ts - 0.1, ts + 0.15, tt) * (1 - smooth(ts + 0.5, ts + RDUR * 0.7, tt));
   }
   /* which group is spotlighted in the exploded hold (deterministic from t) */
   function holdGroup() {
@@ -463,8 +466,8 @@ function build(container, opts, loadingEl) {
     return Math.min(groupKeys.length - 1, Math.floor(u * groupKeys.length));
   }
   function activeStepIdx() {
-    if (t >= tDis0 && t < tHoldStart) return Math.min(N - 1, Math.floor((t - tDis0) / DIS));
-    if (t >= tReaStart && t < tEnd) return Math.max(0, N - 1 - Math.floor((t - tReaStart) / REA));
+    if (t >= tDis0 && t < tHoldStart) return Math.min(N - 1, Math.floor((t - tDis0) / STAG));
+    if (t >= tReaStart && t < tEnd) return Math.max(0, N - 1 - Math.floor((t - tReaStart) / RSTAG));
     return -1;
   }
   let frameDt = 0.016;
@@ -491,8 +494,9 @@ function build(container, opts, loadingEl) {
       d.m = s.m;
       if (s.m > 0 || s.arc > 0) {
         const e = s.m;
-        const px = d.A.x + d.exp.x * e, py = d.A.y + d.exp.y * e + s.arc * 0.45, pz = d.A.z + d.exp.z * e;
-        tmpQ.setFromAxisAngle(d.axis, s.arc * 0.3).multiply(d.Q0);
+        const rnd = ((d.idx * 37) % 11) / 11;
+        const px = d.A.x + d.exp.x * e, py = d.A.y + d.exp.y * e + s.arc * (0.3 + 0.6 * rnd), pz = d.A.z + d.exp.z * e + s.arc * (rnd - 0.5) * 0.9;
+        tmpQ.setFromAxisAngle(d.axis, s.arc * (0.8 + 0.9 * rnd) * (d.idx % 2 ? 1 : -1)).multiply(d.Q0);
         if (d.parentInv) {
           tmpM.compose(tmpV.set(px, py, pz), tmpQ, d.S0).premultiply(d.parentInv);
           tmpM.decompose(d.obj.position, d.obj.quaternion, d.obj.scale);
@@ -509,7 +513,7 @@ function build(container, opts, loadingEl) {
         d.dirty = false;
       }
       /* glow */
-      let g = s.glow * (0.45 + 0.4 * pulse);
+      let g = s.glow * (0.45 + 0.4 * pulse) * 0.45;
       if (hi(d.id)) g = Math.max(g, 0.5 + 0.3 * pulse);
       d.glow = g;
       if (Math.abs(g - d.lastGlow) > 0.003 || (g === 0 && d.lastGlow !== 0)) {
@@ -554,11 +558,11 @@ function build(container, opts, loadingEl) {
 
   /* ---------- scroll mode: segments, cards ---------- */
   const segs = [{ a: 0, b: INTRO }, { a: INTRO, b: tDis0 }];
-  for (let i = 0; i < N; i++) segs.push({ a: tDis0 + i * DIS, b: tDis0 + (i + 1) * DIS });
+  for (let k = 0; k < 3; k++) segs.push({ a: tDis0 + CAST * k / 3, b: tDis0 + CAST * (k + 1) / 3 });
   segs.push({ a: tHoldStart, b: tReaStart }, { a: tReaStart, b: total });
   const M = segs.length;
-  const holdIdx = 2 + N;
-  const segW = segs.map((_, i) => (i === holdIdx ? HOLD_W : 1));
+  const holdIdx = 2 + 3;
+  const segW = segs.map((_, i) => (i === holdIdx ? HOLD_W : (i >= 2 && i < holdIdx ? 1.7 : 1)));
   const segS = []; let sumW = 0;
   segW.forEach((w) => { segS.push(sumW); sumW += w; });
   const pToTime = (p) => {
@@ -601,10 +605,9 @@ function build(container, opts, loadingEl) {
     const nm = (arr) => { const n = arr.map((d) => d.p.name); return n.length > 3 ? n.slice(0, 3).join(', ') + ' +' + (n.length - 3) : n.join(', '); };
     mk('Pengantar', 'Sharp Innova, utuh', 'Senapan angin pompa bolt-action satu tembakan. Gulir ke bawah untuk melihat isinya.');
     mk('Cara kerja', 'Memompa', 'Tuas pompa diayun ke bawah dan ke depan untuk mengisi udara. Semakin banyak pompa, semakin besar tenaganya.');
-    for (let i = 0; i < N; i++) {
-      const arr = stepParts[i];
-      mk('Langkah ' + (i + 1) + '/' + N, nm(arr), arr[0].p.desc + (arr.length > 1 ? ' (+' + (arr.length - 1) + ' komponen lain)' : ''));
-    }
+    mk('Lepas', 'Popor, pompa, dan pelindung terlepas', 'Bagian luar copot lebih dulu: popor kayu, gagang pompa dan tuasnya, pelindung pelatuk. Nama tiap part muncul saat ia terlepas.');
+    mk('Bongkar', 'Isi tabung berhamburan', 'Bolt, per, piston, seal, dan sear terlempar keluar satu demi satu. Gulir pelan untuk melihat tiap bagian.');
+    mk('Pretel total', 'Semua part terpisah', 'Sekitar ' + PD.length + ' komponen melayang terpisah. Sebentar lagi kamu bisa menelusuri tiap grupnya.');
     mk('Terurai', 'Semua part terurai', 'Seluruh komponen terlihat sekaligus. Arahkan kursor atau ketuk komponen untuk detailnya.');
     mk('Rakit ulang', 'Dirakit kembali', 'Urutan dibalik: setiap komponen kembali ke tempatnya sampai senapan utuh lagi.');
     on(window, 'scroll', () => { scrollDirty = true; }, { passive: true });
@@ -754,16 +757,14 @@ function build(container, opts, loadingEl) {
       return setCS(out, k0.c, k0.az + 0.1 * f, k0.el, k0.d);
     }
     if (tt < tHoldStart) {
-      const i = Math.floor((tt - tDis0) / DIS);
-      const local = tt - tDis0 - i * DIS;
-      const prev = stepEndState(tmpA, i - 1);
-      const cur = stepEndState(tmpB, i);
-      return mix(out, prev, cur, ease(clamp01(local / 1.3)));
+      const f = clamp01((tt - tDis0) / CAST);
+      mix(out, K.asm, ovAt(tmpB, tHoldStart), easeOut(Math.min(1, f * 1.15)));
+      out.az += Math.sin(Math.PI * f) * 0.6;
+      out.el += Math.sin(Math.PI * f) * 0.14;
+      return out;
     }
     if (tt < tReaStart) {
-      const prev = stepEndState(tmpA, N - 1);
-      const cur = ovAt(tmpB, tt);
-      return mix(out, prev, cur, ease(clamp01((tt - tHoldStart) / 1.6)));
+      return ovAt(out, tt);
     }
     if (tt < tEnd) {
       const a = ovAt(tmpA, tReaStart);
@@ -870,7 +871,6 @@ function build(container, opts, loadingEl) {
     const cap = Math.max(3, Math.floor((colBot - colTop) / PITCH)) * 2;
     const colSet = colMode && gi >= 0 ? colSetFor(gi, cap) : null;
     activeIds.clear();
-    for (const d of PD) if (d.glow > 0.02 && !inHold && d.step >= 0) activeIds.add(d.id);
     const anyForced = !!(hovered || selectedId);
     const free = [], colL = [];
     for (const L of labels) {
@@ -1028,11 +1028,11 @@ function build(container, opts, loadingEl) {
     if (t < INTRO) { a = 'Sharp Innova'; b = 'Senapan angin pompa dalam keadaan utuh'; }
     else if (t < tDis0) { a = 'Demo'; b = 'Memompa: tuas diayun untuk mengisi udara'; }
     else if (t < tHoldStart) {
-      activeStep = Math.min(N - 1, Math.floor((t - tDis0) / DIS));
-      a = 'Langkah ' + (activeStep + 1) + '/' + N; b = names(stepParts[activeStep]);
+      activeStep = Math.min(N - 1, Math.floor((t - tDis0) / STAG));
+      a = 'Terlepas ' + (activeStep + 1) + '/' + N; b = names(stepParts[activeStep]);
     } else if (t < tReaStart) { a = 'Terurai'; b = 'Semua komponen terlihat — arahkan kursor ke komponen untuk detail'; }
     else if (t < tEnd) {
-      activeStep = Math.max(0, N - 1 - Math.floor((t - tReaStart) / REA));
+      activeStep = Math.max(0, N - 1 - Math.floor((t - tReaStart) / RSTAG));
       a = 'Merakit ' + (activeStep + 1) + '/' + N; b = names(stepParts[activeStep]);
     } else { a = 'Selesai'; b = 'Sharp Innova kembali utuh dan siap digunakan'; }
     if (a !== lastCapStep) { capStep.textContent = a; lastCapStep = a; }
@@ -1071,7 +1071,7 @@ function build(container, opts, loadingEl) {
     const d = byId.get(id);
     if (!d) return;
     selectedId = id; selectedUntil = performance.now() + 6000;
-    seek(d.step < 0 ? tHoldStart + 1.6 : tDis0 + d.step * DIS + DIS * 0.92);
+    seek(tHoldStart + 1.6);
     if (narrow) setPanel(false);
   }
   function setPanel(v) {

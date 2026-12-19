@@ -114,7 +114,7 @@ function makeCtx(high) {
   // real photo of the Sharp Innova wood (stock + pump handle), projected in side view
   let photo = null;
   try {
-    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261219b', import.meta.url).href);
+    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261219c', import.meta.url).href);
     photo.colorSpace = THREE.SRGBColorSpace; photo.anisotropy = 4;
   } catch (e) { photo = null; }
   const ctx = {
@@ -372,7 +372,7 @@ function buildFrontUnit(P, c) {
 function buildArm(P, c) {
   // pivot-local coords (hinge at the FRONT end, wood extends to -X): plain flat rectangular pump handle, square ends, two small holes
   const x0 = 0.60 - PIVOT.x, x1 = 2.87 - PIVOT.x, y0 = -0.525 - PIVOT.y, y1 = -0.075 - PIVOT.y;
-  P.add(photoUV(smoothNormals(bevExtrude(rrect(x0, y0, x1, y1, 0.02), 0.30, 0.025, c, 0.03)), (x, y) => armUV(x + PIVOT.x, y + PIVOT.y)), 'walnutB');
+  P.add(photoUV(smoothNormals(bevExtrude(rrect(x0, y0, x1, y1, 0.02), 0.30, 0.025, c, 0.03)), (x, y) => armUV(x + PIVOT.x, y + PIVOT.y), armUV(1.7, -0.28)), 'walnutB');
   // pump link: flat wedge bar from the handle front up to the muzzle-block hinge; swings with the handle
   P.add(bevExtrude(shapeFromPts([[2.28, TY - RT], [2.86, TY - RT - 0.105], [4.34, TY - RT - 0.03], [4.34, TY - RT]], PIVOT.x, PIVOT.y), 0.12, 0.01, c), 'bluedPlate');
 }
@@ -384,9 +384,13 @@ function stockZ(x) {
 }
 
 // planar side-view UVs onto the wood photo atlas (see img/innova-wood.webp, 990x250 crop)
-function photoUV(g, f) {
-  const p = g.attributes.position, uv = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) { const [u, v] = f(p.getX(i), p.getY(i)); uv[i * 2] = u; uv[i * 2 + 1] = v; }
+function photoUV(g, f, wall) {
+  const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const side = n && Math.abs(n.getZ(i)) < 0.55;           // end-grain / edge walls: flat wood tone (avoids smeared edge pixels)
+    const [u, v] = side && wall ? wall : f(p.getX(i), p.getY(i));
+    uv[i * 2] = u; uv[i * 2 + 1] = v;
+  }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   return g;
 }
@@ -399,7 +403,7 @@ function buildStock(P, c) {
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) * 0.92);
   g = smoothNormals(g);
-  photoUV(g, stockUV);
+  photoUV(g, stockUV, stockUV(-3.3, -0.75));
   P.add(g, 'walnut');
 }
 
