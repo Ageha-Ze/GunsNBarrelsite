@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildRifle, GROUP_COLORS, GROUP_LABELS } from './rifle.js?v=20261219a';
+import { buildRifle, GROUP_COLORS, GROUP_LABELS } from './rifle.js?v=20261219b';
 
 /* ------------------------------------------------------------------ */
 /* Timeline constants (seconds)                                        */
@@ -976,6 +976,11 @@ function build(container, opts, loadingEl) {
         for (const L of free) {
           L.tx = Math.min(Math.max(L.tx, lo), Math.max(lo, hi - L.tw));
           L.ty = Math.min(Math.max(L.ty, top), Math.max(top, bot - L.th));
+          /* never cover the part the label is about: keep its anchor clear of the box */
+          if (L.ax > L.tx - 36 && L.ax < L.tx + L.tw + 36 && L.ay > L.ty - 40 && L.ay < L.ty + L.th + 40) {
+            const below = L.ay + 42, above = L.ay - 42 - L.th;
+            L.ty = below + L.th <= bot ? below : Math.max(top, above);
+          }
         }
       }
     }
