@@ -18,7 +18,7 @@ const RB = 0.075;                                  // barrel radius (traced)
 const BY = 0.15;                                   // barrel (bore) axis height (traced)
 const K = 0.36;                                    // radial scale of valve / pump internals (old tube r = 0.2 -> new inner r)
 const PIVOT = new THREE.Vector3(4.34, -0.09, 0);   // pump arm hinge at its FRONT end (design coordinates)
-const OPEN_ANGLE = 0.55;                           // ~49 deg (arm 2.2 long: rear end drops ~1.65 units)
+const OPEN_ANGLE = 1.4;                           // ~80 deg: handle hangs nearly perpendicular to the barrel (as in the owner photo)
 
 // Traced wood outlines (design coordinates).
 const ARM_PTS = [[1.200,-0.390],[1.600,-0.393],[2.000,-0.388],[2.250,-0.372],[2.430,-0.364],[2.500,-0.352],[2.538,-0.327],[2.559,-0.284],[2.561,-0.233],[2.549,-0.114],[2.531,-0.071],[2.493,-0.053],[1.500,-0.005],[1.000,0.020],[0.520,0.046],[0.491,0.041],[0.460,0.006],[0.337,-0.281],[0.318,-0.343],[0.325,-0.366],[0.335,-0.373],[0.410,-0.378],[0.612,-0.382],[0.900,-0.386]];
@@ -114,7 +114,7 @@ function makeCtx(high) {
   // real photo of the Sharp Innova wood (stock + pump handle), projected in side view
   let photo = null;
   try {
-    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261221a', import.meta.url).href);
+    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222a', import.meta.url).href);
     photo.colorSpace = THREE.SRGBColorSpace; photo.anisotropy = 4;
   } catch (e) { photo = null; }
   const ctx = {
@@ -380,13 +380,11 @@ function buildArm(P, c) {
 
 /* Anak stang: thin flat link rods from a rivet on the steel pump arm to a slider pin under the pump tube.
    The slider moves along the tube while the arm swings (fixed rod length). All in pivot-local coords. */
-const AS_R = [3.0, -0.30], AS_SY = -0.16, AS_L = 1.2;
+const AS_R = [3.04, -0.14], AS_SY = -0.16, AS_L = 1.4;
 function buildAnakStang(P, c) {
   const L = AS_L, rod = new THREE.Group(), slider = new THREE.Group();
-  // welded ear under the steel arm that carries the rivet
-  P.add(bevExtrude(shapeFromPts([[2.86, -0.17], [3.34, -0.15], [3.1, -0.28], [3.0, -0.335], [2.92, -0.28]], PIVOT.x, PIVOT.y), 0.12, 0.01, c), 'bluedPlate');
   for (const z of [-0.082, 0.082]) {
-    rod.add(P.add(bevExtrude(rrect(-0.05, -0.027, L + 0.05, 0.027, 0.027), 0.026, 0.005, c), 'bluedPlate', [0, 0, z]));
+    rod.add(P.add(bevExtrude(rrect(-0.05, -0.05, L + 0.05, 0.05, 0.05), 0.026, 0.005, c), 'bluedPlate', [0, 0, z]));
     const head = P.add(new THREE.CylinderGeometry(0.04, 0.04, 0.02, c.high ? 20 : 10).rotateX(PI / 2), 'steel', [0, 0, z + Math.sign(z) * 0.022]);
     rod.add(head);
     const head2 = P.add(new THREE.CylinderGeometry(0.034, 0.034, 0.02, c.high ? 20 : 10).rotateX(PI / 2), 'steel', [L, 0, z + Math.sign(z) * 0.022]);
@@ -401,7 +399,7 @@ function buildAnakStang(P, c) {
     const cs = Math.cos(th), sn = Math.sin(th);
     const rx = R[0] * cs - R[1] * sn, ry = R[0] * sn + R[1] * cs;
     const dy = (AS_SY - PIVOT.y) - ry, dx = Math.sqrt(Math.max(0, L * L - dy * dy));
-    const sx = rx + dx, sy = AS_SY - PIVOT.y;
+    const sx = rx - dx, sy = AS_SY - PIVOT.y;
     const lx = sx * cs + sy * sn, ly = -sx * sn + sy * cs;
     rod.position.set(R[0], R[1], 0);
     rod.rotation.z = Math.atan2(ly - R[1], lx - R[0]);
