@@ -114,7 +114,7 @@ function makeCtx(high) {
   // real photo of the Sharp Innova wood (stock + pump handle), projected in side view
   let photo = null;
   try {
-    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261219e', import.meta.url).href);
+    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261221a', import.meta.url).href);
     photo.colorSpace = THREE.SRGBColorSpace; photo.anisotropy = 4;
   } catch (e) { photo = null; }
   const ctx = {
@@ -377,6 +377,40 @@ function buildArm(P, c) {
   P.add(bevExtrude(shapeFromPts([[2.28, TY - RT], [2.86, TY - RT - 0.105], [4.34, TY - RT - 0.03], [4.34, TY - RT]], PIVOT.x, PIVOT.y), 0.12, 0.01, c), 'bluedPlate');
 }
 
+
+/* Anak stang: thin flat link rods from a rivet on the steel pump arm to a slider pin under the pump tube.
+   The slider moves along the tube while the arm swings (fixed rod length). All in pivot-local coords. */
+const AS_R = [3.0, -0.30], AS_SY = -0.16, AS_L = 1.2;
+function buildAnakStang(P, c) {
+  const L = AS_L, rod = new THREE.Group(), slider = new THREE.Group();
+  // welded ear under the steel arm that carries the rivet
+  P.add(bevExtrude(shapeFromPts([[2.86, -0.17], [3.34, -0.15], [3.1, -0.28], [3.0, -0.335], [2.92, -0.28]], PIVOT.x, PIVOT.y), 0.12, 0.01, c), 'bluedPlate');
+  for (const z of [-0.082, 0.082]) {
+    rod.add(P.add(bevExtrude(rrect(-0.05, -0.027, L + 0.05, 0.027, 0.027), 0.026, 0.005, c), 'bluedPlate', [0, 0, z]));
+    const head = P.add(new THREE.CylinderGeometry(0.04, 0.04, 0.02, c.high ? 20 : 10).rotateX(PI / 2), 'steel', [0, 0, z + Math.sign(z) * 0.022]);
+    rod.add(head);
+    const head2 = P.add(new THREE.CylinderGeometry(0.034, 0.034, 0.02, c.high ? 20 : 10).rotateX(PI / 2), 'steel', [L, 0, z + Math.sign(z) * 0.022]);
+    rod.add(head2);
+  }
+  rod.add(P.add(new THREE.CylinderGeometry(0.018, 0.018, 0.17, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0]));
+  slider.add(P.add(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0]));
+  slider.add(P.add(new THREE.BoxGeometry(0.15, 0.085, 0.1), 'steelDark', [0, 0.03, 0]));
+  P.group.add(rod, slider);
+  const R = [AS_R[0] - PIVOT.x, AS_R[1] - PIVOT.y];
+  P.group.userData.update = (th) => {
+    const cs = Math.cos(th), sn = Math.sin(th);
+    const rx = R[0] * cs - R[1] * sn, ry = R[0] * sn + R[1] * cs;
+    const dy = (AS_SY - PIVOT.y) - ry, dx = Math.sqrt(Math.max(0, L * L - dy * dy));
+    const sx = rx + dx, sy = AS_SY - PIVOT.y;
+    const lx = sx * cs + sy * sn, ly = -sx * sn + sy * cs;
+    rod.position.set(R[0], R[1], 0);
+    rod.rotation.z = Math.atan2(ly - R[1], lx - R[0]);
+    slider.position.set(lx, ly, 0);
+    slider.rotation.z = -th;
+  };
+  P.group.userData.update(0);
+}
+
 // Stock thickness taper (z): full at the butt, slimmer from the wrist forward.
 function stockZ(x) {
   const ss = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -582,6 +616,8 @@ const PART_DEFS = [
     desc: 'Klem tipis di moncong yang menyatukan laras dan tabung kompresi.', explode: [1.1, 0, 0] },
   { id: 'pump-arm', name: 'Tuas Pompa', nameEn: 'Pump arm (forend)', group: 'pompa', order: 4, build: buildArm, pivot: true,
     desc: 'Kayu yang diayun turun untuk memompa udara ke tabung kompresi.', explode: [0.3, -1.3, 0] },
+  { id: 'anak-stang', name: 'Anak Stang', nameEn: 'Link rods (anak stang)', group: 'pompa', order: 4, build: buildAnakStang, pivot: true,
+    desc: 'Dua batang pipih kecil yang menyambung tuas pompa ke pin geser di bawah tabung. Saat tuas dibuka, batang ini menarik pin ke depan sehingga piston pompa ikut bergerak.', explode: [-0.5, -1.9, 0] },
   { id: 'conn-pin', name: 'Pin Penghubung', nameEn: 'Connecting pin', group: 'pompa', order: 5, build: buildConnPin,
     desc: 'Menyambung tuas pompa dengan underlever.', at: [5.9, -0.2] },
   { id: 'underlever', name: 'Underlever', nameEn: 'Underlever link', group: 'pompa', order: 5, build: buildUnderlever,
@@ -728,7 +764,11 @@ export function buildRifle(opts = {}) {
   const pump = {
     pivot,
     openAngle: OPEN_ANGLE,
-    setOpen(t) { pivot.rotation.z = OPEN_ANGLE * Math.min(1, Math.max(0, t)); },
+    setOpen(t) {
+      pivot.rotation.z = OPEN_ANGLE * Math.min(1, Math.max(0, t));
+      const as = built.find((b) => b.def.id === 'anak-stang');
+      if (as) as.inner.userData.update(pivot.rotation.z);
+    },
   };
 
   function dispose() {
