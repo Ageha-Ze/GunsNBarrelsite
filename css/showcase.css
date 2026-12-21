@@ -145,3 +145,21 @@
 .sc-card-pill{padding:9px 16px!important;border-radius:999px!important}
 .sc-card-pill .sc-card-text,.sc-card-pill .sc-card-kicker{display:none}
 .sc-card-pill .sc-card-title{margin:0;font-size:15px}
+
+/* ---- focus card (tap a part when exploded) ---- */
+.sc-focus{position:absolute;z-index:7;left:50%;bottom:150px;width:min(440px,calc(100% - 24px));transform:translate(-50%,16px);opacity:0;visibility:hidden;pointer-events:none;
+  background:rgba(18,19,21,.92);border:1px solid rgba(201,161,74,.5);border-radius:16px;padding:14px 16px 12px;transition:opacity .25s,transform .25s,visibility .25s;backdrop-filter:blur(8px)}
+.sc-focus.sc-on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.sc-focus-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sc-focus-chip{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,#c9a14a);font-weight:700}
+.sc-focus-x{width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:none;color:#eceef0;font-size:26px;line-height:1;cursor:pointer}
+.sc-focus-name{margin:0;font-size:20px;line-height:1.2;color:#fff}
+.sc-focus-en{display:block;color:#aeb2b8;margin:2px 0 8px}
+.sc-focus-desc{margin:0 0 10px;color:#dcdfe3;font-size:14.5px;line-height:1.5}
+.sc-focus-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-focus-btn{min-height:44px;padding:0 12px;border:1px solid #2a2c2f;border-radius:10px;background:#17181a;color:#eceef0;font:inherit;font-size:13.5px;cursor:pointer}
+.sc-focus-btn:hover{border-color:#c9a14a}
+.sc-focus-count{color:#8d9196;font-size:12.5px}
+.sc-focusing .sc-cards{opacity:0!important;pointer-events:none}
+.sc-focusing .sc-legend{opacity:0}
+@media (min-width:900px){.sc-focus{left:24px;bottom:92px;transform:translate(0,16px)}.sc-focus.sc-on{transform:none}}

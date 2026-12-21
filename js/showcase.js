@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildRifle, GROUP_COLORS, GROUP_LABELS } from './rifle.js?v=20261219c';
+import { buildRifle, GROUP_COLORS, GROUP_LABELS } from './rifle.js?v=20261219d';
 
 /* ------------------------------------------------------------------ */
 /* Timeline constants (seconds)                                        */
@@ -295,7 +295,7 @@ function build(container, opts, loadingEl) {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.minDistance = 2; controls.maxDistance = 70;
+  controls.minDistance = 0.5; controls.maxDistance = 70;
   controls.minPolarAngle = 0.25; controls.maxPolarAngle = Math.PI * 0.52;
   controls.rotateSpeed = 0.7;
   if (scrollMode) { controls.enableZoom = false; canvas.style.touchAction = 'pan-y'; }
@@ -303,6 +303,19 @@ function build(container, opts, loadingEl) {
   /* ---------- DOM ---------- */
   const lines = svgEl('svg', { class: 'sc-lines', 'aria-hidden': 'true' }, container);
   const labelsHost = el('div', 'sc-labels', container);
+  /* focus card: tap a part when exploded -> camera flies in, card explains it */
+  const fc = el('aside', 'sc-focus', container);
+  fc.setAttribute('aria-live', 'polite');
+  const fcTop = el('div', 'sc-focus-top', fc);
+  const fcChip = el('span', 'sc-focus-chip', fcTop);
+  const fcClose = el('button', 'sc-focus-x', fcTop, '×'); fcClose.type = 'button'; fcClose.setAttribute('aria-label', 'Tutup');
+  const fcName = el('h4', 'sc-focus-name', fc);
+  const fcEn = el('small', 'sc-focus-en', fc);
+  const fcDesc = el('p', 'sc-focus-desc', fc);
+  const fcNav = el('div', 'sc-focus-nav', fc);
+  const fcPrev = el('button', 'sc-focus-btn', fcNav, '‹ Sebelumnya'); fcPrev.type = 'button';
+  const fcCount = el('span', 'sc-focus-count', fcNav);
+  const fcNext = el('button', 'sc-focus-btn', fcNav, 'Berikutnya ›'); fcNext.type = 'button';
   labelsHost.setAttribute('aria-hidden', 'true');
   const caption = el('div', 'sc-caption', container);
   caption.setAttribute('aria-live', 'polite');
@@ -417,6 +430,8 @@ function build(container, opts, loadingEl) {
   let showLabels = true, xray = false, xrayLevel = 0;
   let panelOpen = false, narrow = false, scrubbing = false;
   let hoverId = null, listHover = null, selectedId = null, selectedUntil = 0;
+  let lastFocusId = null;
+  let focusId = null, focusK = 0, focusScrollY = 0, pendingFocus = null;
   let progressOverride = null;
   let visible = false, raf = 0, lastNow = 0, userNow = 0, disposed = false;
 
@@ -525,7 +540,7 @@ function build(container, opts, loadingEl) {
         }
       }
       /* dim parts outside the spotlighted group (exploded hold, desktop) */
-      const dimT = (showLabels && !narrow && curG >= 0 && d.group !== groupKeys[curG]) ? 1 : 0;
+      const dimT = focusId ? (d.id === focusId ? 0 : 1) : ((showLabels && !narrow && curG >= 0 && d.group !== groupKeys[curG]) ? 1 : 0);
       d.dim += (dimT - d.dim) * Math.min(1, frameDt * 6);
       if (Math.abs(d.dim - dimT) < 0.01) d.dim = dimT;
       if (Math.abs(d.dim - d.lastDim) > 0.01 || (d.dim === 0 && d.lastDim !== 0)) {
@@ -877,7 +892,7 @@ function build(container, opts, loadingEl) {
       const d = L.d;
       const forced = d.id === hovered || d.id === selectedId;
       let a = 0, col = false;
-      if (showLabels) {
+      if (showLabels && !focusId) {
         if (inHold) { if (colMode && colSet && colSet.has(L) && !forced) { a = 1; col = true; } }
         else {
           a = labelAlphaFor(d, t);
@@ -1070,8 +1085,8 @@ function build(container, opts, loadingEl) {
   function jumpToPart(id) {
     const d = byId.get(id);
     if (!d) return;
-    selectedId = id; selectedUntil = performance.now() + 6000;
-    seek(tHoldStart + 1.6);
+    if (t >= tHoldStart + 1.2 && t < tReaStart) { focusPart(id); }
+    else { pendingFocus = id; seek(tHoldStart + 1.6); }
     if (narrow) setPanel(false);
   }
   function setPanel(v) {
@@ -1102,8 +1117,64 @@ function build(container, opts, loadingEl) {
       e.preventDefault(); setPlaying(!playing);
     } else if (e.key === 'ArrowRight' && tag !== 'INPUT') { e.preventDefault(); stepNext(); }
     else if (e.key === 'ArrowLeft' && tag !== 'INPUT') { e.preventDefault(); stepPrev(); }
+    else if (e.key === 'Escape' && focusId) clearFocus();
     else if (e.key === 'Escape' && panelOpen && narrow) setPanel(false);
   });
+
+  /* ---------- focus (tap a part) ---------- */
+  const worldBox = new THREE.Box3(), fSize = new THREE.Vector3(), fCtr = new THREE.Vector3();
+  const csF = { c: new THREE.Vector3(), az: 0, el: 0, d: 1 }, csM = { c: new THREE.Vector3(), az: 0, el: 0, d: 1 };
+  const orderIdx = PD.filter((d) => d.step >= 0).sort((a, b) => a.step - b.step || a.idx - b.idx);
+  function focusPart(id) {
+    const d = byId.get(id);
+    if (!d) return;
+    focusId = id; pendingFocus = null; selectedId = null; hoverId = null;
+    focusScrollY = window.scrollY;
+    if (!autoOn) resumeAuto();
+    fcChip.textContent = (GROUP_LABELS && GROUP_LABELS[d.group]) || d.group;
+    fcChip.style.setProperty('--c', d.css);
+    fcName.textContent = d.p.name; fcEn.textContent = d.p.nameEn || ''; fcDesc.textContent = d.p.desc || '';
+    const k = orderIdx.indexOf(d);
+    fcCount.textContent = k >= 0 ? (k + 1) + ' / ' + orderIdx.length : '';
+    fc.classList.add('sc-on'); container.classList.add('sc-focusing');
+  }
+  function clearFocus() {
+    focusId = null; pendingFocus = null;
+    fc.classList.remove('sc-on'); container.classList.remove('sc-focusing');
+  }
+  function focusStep(dir) {
+    const d = byId.get(focusId); if (!d) return;
+    const k = orderIdx.indexOf(d);
+    const n = orderIdx[(k + dir + orderIdx.length) % orderIdx.length];
+    focusPart(n.id);
+  }
+  on(fcClose, 'click', clearFocus);
+  on(fcPrev, 'click', () => focusStep(-1));
+  on(fcNext, 'click', () => focusStep(1));
+  function focusCam(d, ref, out) {
+    worldBox.setFromObject(d.obj);
+    worldBox.getSize(fSize); worldBox.getCenter(fCtr);
+    const R = Math.max(0.3, fSize.length() * 0.5);
+    const tv = tanV(), asp = Math.min(1, camera.aspect);
+    const dist = Math.max(1.1, (R * 1.35) / (tv * asp));
+    const shift = narrow ? dist * tv * 0.42 : dist * tv * 0.1;
+    out.c.copy(fCtr); out.c.y -= shift;
+    out.az = ref.az + 0.45; out.el = 0.32; out.d = dist;
+    return out;
+  }
+  function pickNear(cx, cy) {
+    const r = canvas.getBoundingClientRect();
+    let best = null, bd = narrow ? 46 : 34;
+    for (const d of PD) {
+      if (d.step < 0 || d.m < 0.5) continue;
+      worldBox.setFromObject(d.obj); worldBox.getCenter(fCtr);
+      fCtr.project(camera);
+      if (fCtr.z > 1 || fCtr.z < -1) continue;
+      const dd = Math.hypot(r.left + (fCtr.x * 0.5 + 0.5) * r.width - cx, r.top + (-fCtr.y * 0.5 + 0.5) * r.height - cy);
+      if (dd < bd) { bd = dd; best = d.id; }
+    }
+    return best;
+  }
 
   /* hover / pick */
   const raycaster = new THREE.Raycaster();
@@ -1121,9 +1192,11 @@ function build(container, opts, loadingEl) {
     if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5) return;
     const r = canvas.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    const id = pick();
-    if (id) { selectedId = id; selectedUntil = performance.now() + 5000; }
-    else selectedId = null;
+    let id = pick();
+    if (id && byId.get(id).m < 0.5) id = null;
+    if (!id) id = pickNear(e.clientX, e.clientY);
+    if (id) { if (byId.get(id).step < 0) { selectedId = id; selectedUntil = performance.now() + 5000; } else focusPart(id); }
+    else { selectedId = null; if (focusId) clearFocus(); }
   });
   function pick() {
     raycaster.setFromCamera(ptr, camera);
@@ -1172,22 +1245,33 @@ function build(container, opts, loadingEl) {
     applyTime(t, now);
 
     if (!scrollMode && !autoOn && !interacting && playing && userNow && performance.now() - userNow > IDLE_RESUME_MS) resumeAuto();
+    if (focusId && (t < tHoldStart + 0.4 || t >= tReaStart || Math.abs(window.scrollY - focusScrollY) > 90)) clearFocus();
+    if (pendingFocus && t >= tHoldStart + 1.2 && t < tReaStart) focusPart(pendingFocus);
+    focusK += ((focusId ? 1 : 0) - focusK) * Math.min(1, dt * 4.5);
+    if (Math.abs(focusK - (focusId ? 1 : 0)) < 0.002) focusK = focusId ? 1 : 0;
     if (autoOn) {
       camAt(t, csA);
+      let fin = csA;
       if (blendT < 1) {
         blendT = Math.min(1, blendT + dt / 0.9);
         const k = ease(blendT);
         const daz = wrapPi(csA.az - blendFrom.az);
         cs.c.lerpVectors(blendFrom.c, csA.c, k);
         cs.az = blendFrom.az + daz * k; cs.el = lerp(blendFrom.el, csA.el, k); cs.d = lerp(blendFrom.d, csA.d, k);
-        placeCam(cs);
-      } else placeCam(csA);
+        fin = cs;
+      }
+      if (focusK > 0.001) {
+        const fd = byId.get(focusId || lastFocusId);
+        if (fd) { focusCam(fd, fin, csF); mix(csM, fin, csF, ease(focusK)); fin = csM; }
+      }
+      placeCam(fin);
     }
+    if (focusId) lastFocusId = focusId;
     controls.update();
 
     if (ptrMoved && ptrInside && !interacting) {
       ptrMoved = false;
-      hoverId = pick();
+      hoverId = focusId ? null : pick();
       canvas.style.cursor = hoverId ? 'pointer' : '';
     }
     renderer.render(scene, camera);
