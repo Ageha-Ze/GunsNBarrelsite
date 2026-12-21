@@ -1,6 +1,6 @@
 // "Peta produk": katalog berbentuk dinding senjata. Klik rak -> kamera mendekat ke kategori,
 // klik produk -> kamera mendekat ke produk. Tanpa library; kamera = CSS transform.
-import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261219d';
+import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261219e';
 
 // Peta produk = "Gun Wall": dinding armory berlubang (pegboard) dengan tiga fixture:
 // rak senapan kayu, lemari kaca peluru, dan rak busa teleskop. Klik -> kamera mendekat + spotlight.
@@ -158,9 +158,15 @@ export function setupPeta() {
       ${it.detail ? `<p class="pt-detail">${esc(it.detail)}</p>` : ''}
       <p class="price pt-price">${esc(rupiah(it.price))}</p>
       <a class="btn btn-primary btn-lg" href="${esc(wa)}" target="_blank" rel="noopener">Tanya via WhatsApp</a>
+      ${it.id === 'canon-lightning-802' ? '<a class="btn" href="#ngulik" data-ngtab="canon">Kenali bagian-bagiannya</a>' : ''}
       <div class="pt-step"><button type="button" class="btn" data-step="-1" aria-label="Produk sebelumnya">← Sebelumnya</button><button type="button" class="btn" data-step="1" aria-label="Produk berikutnya">Berikutnya →</button></div>`;
     live.textContent = it.name + ', ' + rupiah(it.price);
   }
+
+  panel.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-ngtab]'); if (!a) return;
+    setTimeout(() => { const t = document.getElementById('ngt-' + a.dataset.ngtab); if (t) t.click(); }, 60);
+  });
 
   const go = (v, instant) => { view = v; apply(instant); };
   const step = (d) => {

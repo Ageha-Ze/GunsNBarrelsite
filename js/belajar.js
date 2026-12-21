@@ -1,6 +1,6 @@
 // Section edukasi "Ngulik Airgun": tab topik dan kamus kilat.
 // Isi ditulis sendiri berdasarkan modul belajar pemilik. Bukan nasihat hukum.
-import { SITE } from './catalog.js?v=20261219d';
+import { SITE } from './catalog.js?v=20261219e';
 
 const TOPICS = [
   {
@@ -197,6 +197,41 @@ const TOPICS = [
     ],
   },
   {
+    id: 'canon', label: 'Bedah Canon 802', title: 'Bedah Canon 802 Lightning: isi dan namanya',
+    lead: 'Canon 802 itu senapan pompa (uklik) laras tunggal. Tap titik di gambar untuk lihat nama bagian dan fungsinya. Modelnya digambar ulang dari foto produk, jadi dipakai buat belajar, bukan gambar teknis pabrik.',
+    blocks: [
+      { t: 'figure', img: 'img/canon-802.webp', iw: 1759, ih: 313, alt: 'Render samping Canon 802 Lightning dengan titik penanda bagian',
+        hots: [
+          { x: 2.2, y: 14.7, h: 'Kap bidik depan', p: 'Silinder berlubang di atas braket. Dipakai sebagai titik bidik depan, sejajar dengan sight belakang.' },
+          { x: 8.6, y: 21.7, h: 'Shroud moncong (peredam)', p: 'Selongsong persegi di ujung laras dengan oval timbul dan plat nama Canon. Ujung depannya ada stub berulir. Fungsinya meredam bunyi dan melindungi ujung laras.' },
+          { x: 10.2, y: 36, h: 'Tutup ujung tabung pompa', p: 'Tutup hitam tebal dengan satu baut di ujung tabung pompa. Tabung ini tempat piston bergerak saat kamu memompa.' },
+          { x: 19.7, y: 36, h: 'Tuas pompa (uklik)', p: 'Pelat hitam pipih di bawah tabung. Ditarik ke depan-belakang untuk menekan udara di ruang tembak. Jumlah pompaan menentukan tenaga.' },
+          { x: 39, y: 37, h: 'Forearm kayu', p: 'Kayu depan yang dipegang tangan penyangga. Ujungnya berbentuk panah, permukaannya ada kisi-kisi antiselip.' },
+          { x: 54.4, y: 17.9, h: 'Receiver', p: 'Rumah mekanisme di atas kayu. Di sisinya ada plat model: Canon Lightning, model 802, kaliber 4,5 mm.' },
+          { x: 60.4, y: 11.5, h: 'Sight belakang', p: 'Menara bidik dengan dial bernomor dan knob pipih di sisi seberang untuk menyetel arah dan tinggi bidikan.' },
+          { x: 59, y: 54.6, h: 'Pelatuk dan pelindungnya', p: 'Pelatuk perak berbentuk sabit di dalam pelindung hitam. Pelindung menjaga jari tidak menyentuh pelatuk secara tak sengaja.' },
+          { x: 72, y: 59.4, h: 'Genggaman (grip)', p: 'Bagian popor tempat tangan menembak menggenggam. Ada pola kisi untuk cengkeraman.' },
+          { x: 84.3, y: 36.4, h: 'Medali pipi', p: 'Cakram perak kecil di sisi popor. Hiasan khas Canon, sekaligus penanda sisi pipi saat membidik.' },
+          { x: 96.5, y: 69, h: 'Pelat belakang popor', p: 'Rim hitam di ujung popor dengan dua baut kuningan dan cap Canon. Menahan bahu dan melindungi ujung kayu.' }] },
+      { t: 'tip', title: 'Pelajari dulu urutannya', text: 'Panduan di bawah merangkum video pembongkaran Canon 802 dari kreator YouTube (id video Jc-cGUfcovA) yang kami baca ulang dengan kata sendiri. Bagian laras dan chamber di video itu baru dibahas di part 2, jadi belum ada di sini.' },
+      { t: 'steps', title: 'Urutan bongkar (garis besar)', items: [
+        '<b>Buang sisa tekanan angin</b> dulu sebelum menyentuh bagian apa pun.',
+        '<b>Siapkan wadah</b> untuk mur, pin, dan komponen kecil. Tandai bagian yang rawan tertukar.',
+        '<b>Lepas popor</b>, lalu tali sandang kalau terpasang.',
+        '<b>Lepas peredam dan teleskop</b>. Kencangkan lagi murnya supaya tidak hilang.',
+        '<b>Buka bagian belakang</b>. Pin yang seret diketuk pelan sampai keluar, lalu keluarkan per keong dan drum.',
+        '<b>Buka bagian depan dan baut chamber</b> hati-hati karena banyak komponen kecil.',
+        '<b>Pisahkan tabung, chamber, dan serombong</b>. Kalau seret, bagian yang sesuai bisa direndam air panas sebelum diputar.'] },
+      { t: 'list', title: 'Memasang kembali', items: [
+        'Pasang dengan urutan terbalik dari saat melepas, setelah semua bagian dibersihkan dan diperiksa.',
+        'Kencangkan baut dan mur secukupnya. Jangan dipaksa sampai ulirnya rusak.',
+        'Cek gerak mekanisme dengan tangan sebelum dipakai lagi.'] },
+      { t: 'warn', title: 'Bukan buat dicoba sembarangan', items: [
+        'Kalau belum pernah membongkar senapan pompa, minta teknisi atau penjual yang paham mendampingi.',
+        'Foto tiap tahap pembongkaran supaya bisa dirakit ulang dengan benar.'] },
+    ],
+  },
+  {
     id: 'aman', label: 'Keselamatan', title: 'Aman dulu, seru belakangan',
     lead: 'Mimis senapan angin bisa melukai serius, terutama mata, dan bisa memantul dari permukaan keras. Keselamatan itu soal kebiasaan, bukan hafalan sekali.',
     blocks: [
@@ -285,6 +320,8 @@ function blockHTML(b) {
       return `<aside class="ng-callout ng-tip"><b>${b.title}</b><p>${b.text}</p></aside>`;
     case 'warn':
       return `<aside class="ng-callout ng-warn"><b>${b.title}</b><ul>${b.items.map((i) => `<li>${i}</li>`).join('')}</ul></aside>`;
+    case 'figure':
+      return `<figure class="ng-fig" data-fig><div class="ng-figwrap"><div class="ng-figin"><img src="${b.img}" width="${b.iw}" height="${b.ih}" alt="${esc(b.alt)}" loading="lazy">${b.hots.map((h, i) => `<button type="button" class="ng-hot" style="left:${h.x}%;top:${h.y}%" data-k="${i}" aria-label="${esc(h.h)}"><span>${i + 1}</span></button>`).join('')}</div></div><div class="ng-figcard" aria-live="polite"><b></b><p>Tap angka di gambar untuk lihat nama dan fungsi bagiannya.</p></div><ol class="ng-figkey">${b.hots.map((h, i) => `<li><button type="button" data-k="${i}">${h.h}</button></li>`).join('')}</ol><script type="application/json">${JSON.stringify(b.hots).replace(/</g, '\\u003c')}</script></figure>`;
     case 'note':
       return `<p class="ng-note">${b.text}</p>`;
     default:
@@ -308,6 +345,12 @@ function setupTabs(root) {
     btns[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   };
   tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(+b.dataset.i, false); });
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-k]'); const fig = b && b.closest('[data-fig]'); if (!fig) return;
+    const hots = JSON.parse(fig.querySelector('script').textContent), h = hots[+b.dataset.k], card = fig.querySelector('.ng-figcard');
+    card.querySelector('b').textContent = (+b.dataset.k + 1) + '. ' + h.h; card.querySelector('p').textContent = h.p;
+    fig.querySelectorAll('.ng-hot').forEach((x) => x.classList.toggle('on', x.dataset.k === b.dataset.k));
+  });
   tabs.addEventListener('keydown', (e) => {
     const cur = btns.findIndex((b) => b.getAttribute('aria-selected') === 'true');
     let n = -1;

@@ -55,3 +55,18 @@
   .ng-table th,.ng-table td{overflow-wrap:anywhere;hyphens:auto}
   .ng-table th,.ng-table td{padding:10px 6px;font-size:13.5px}
 }
+
+.ng-fig{margin:26px 0 0}
+.ng-figwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#2b2f35,#0f1114);padding:14px 8px}
+.ng-figin{position:relative;min-width:700px}
+.ng-figwrap img{display:block;width:100%;height:auto}
+.ng-hot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid var(--brass);background:rgba(11,11,12,.8);color:var(--brass);font:700 12px/1 inherit;cursor:pointer;padding:0;display:grid;place-items:center}
+.ng-hot::after{content:"";position:absolute;inset:-9px}
+.ng-hot.on,.ng-hot:hover{background:var(--brass);color:#111}
+.ng-figcard{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;background:var(--bg2);min-height:92px}
+.ng-figcard b{display:block;font-size:17px;color:var(--ink)}
+.ng-figcard p{margin:6px 0 0;font-size:16px;line-height:1.6;color:var(--muted)}
+.ng-figkey{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ng-figkey button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.ng-figkey button:hover{border-color:var(--brass)}
+@media (max-width:600px){.ng-hot{width:24px;height:24px;font-size:11px}}
