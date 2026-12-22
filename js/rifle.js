@@ -114,7 +114,7 @@ function makeCtx(high) {
   // real photo of the Sharp Innova wood (stock + pump handle), projected in side view
   let photo = null;
   try {
-    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222f', import.meta.url).href);
+    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222g', import.meta.url).href);
     photo.colorSpace = THREE.SRGBColorSpace; photo.anisotropy = 4;
   } catch (e) { photo = null; }
   const ctx = {
@@ -383,15 +383,11 @@ function buildArm(P, c) {
 
 /* Anak stang: thin flat link rods from a rivet on the steel pump arm to a slider pin under the pump tube.
    The slider moves along the tube while the arm swings (fixed rod length). All in pivot-local coords. */
-const AS_R = [3.04, -0.14], AS_SY = -0.045, AS_L = 1.4;
+const AS_R = [3.04, -0.12], AS_SY = -0.045, AS_L = 1.4;
 function buildAnakStang(P, c) {
   const L = AS_L, rod = new THREE.Group(), slider = new THREE.Group();
-  for (const z of [0.078]) {
-    rod.add(P.add(bevExtrude(rrect(-0.05, -0.05, L + 0.05, 0.05, 0.05), 0.026, 0.005, c), 'bluedPlate', [0, 0, z]));
-  }
-  rod.add(P.add(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0.03]));
-  slider.add(P.add(new THREE.CylinderGeometry(0.02, 0.02, 0.1, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0.03]));
-  slider.add(P.add(new THREE.BoxGeometry(0.13, 0.03, 0.09), 'steelDark', [0, -0.012, 0]));
+  // one flat link in the centre plane: its rear end hides inside the steel arm, its front end disappears into the tube slot
+  rod.add(P.add(bevExtrude(rrect(-0.04, -0.04, L + 0.04, 0.04, 0.04), 0.03, 0.004, c), 'bluedPlate', [0, 0, 0]));
   P.group.add(rod, slider);
   const R = [AS_R[0] - PIVOT.x, AS_R[1] - PIVOT.y];
   P.group.userData.update = (th) => {
