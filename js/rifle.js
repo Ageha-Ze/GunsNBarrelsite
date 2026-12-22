@@ -114,7 +114,7 @@ function makeCtx(high) {
   // real photo of the Sharp Innova wood (stock + pump handle), projected in side view
   let photo = null;
   try {
-    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222e', import.meta.url).href);
+    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222f', import.meta.url).href);
     photo.colorSpace = THREE.SRGBColorSpace; photo.anisotropy = 4;
   } catch (e) { photo = null; }
   const ctx = {
@@ -389,8 +389,8 @@ function buildAnakStang(P, c) {
   for (const z of [0.078]) {
     rod.add(P.add(bevExtrude(rrect(-0.05, -0.05, L + 0.05, 0.05, 0.05), 0.026, 0.005, c), 'bluedPlate', [0, 0, z]));
   }
-  rod.add(P.add(new THREE.CylinderGeometry(0.018, 0.018, 0.15, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0.0]));
-  slider.add(P.add(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0.012]));
+  rod.add(P.add(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0.03]));
+  slider.add(P.add(new THREE.CylinderGeometry(0.02, 0.02, 0.1, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0.03]));
   slider.add(P.add(new THREE.BoxGeometry(0.13, 0.03, 0.09), 'steelDark', [0, -0.012, 0]));
   P.group.add(rod, slider);
   const R = [AS_R[0] - PIVOT.x, AS_R[1] - PIVOT.y];
