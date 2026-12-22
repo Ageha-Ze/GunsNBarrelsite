@@ -114,7 +114,7 @@ function makeCtx(high) {
   // real photo of the Sharp Innova wood (stock + pump handle), projected in side view
   let photo = null;
   try {
-    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222c', import.meta.url).href);
+    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222d', import.meta.url).href);
     photo.colorSpace = THREE.SRGBColorSpace; photo.anisotropy = 4;
   } catch (e) { photo = null; }
   const ctx = {
@@ -386,15 +386,15 @@ function buildArm(P, c) {
 const AS_R = [3.04, -0.14], AS_SY = -0.045, AS_L = 1.4;
 function buildAnakStang(P, c) {
   const L = AS_L, rod = new THREE.Group(), slider = new THREE.Group();
-  for (const z of [-0.082, 0.082]) {
+  for (const z of [0.078]) {
     rod.add(P.add(bevExtrude(rrect(-0.05, -0.05, L + 0.05, 0.05, 0.05), 0.026, 0.005, c), 'bluedPlate', [0, 0, z]));
     const head = P.add(new THREE.CylinderGeometry(0.04, 0.04, 0.02, c.high ? 20 : 10).rotateX(PI / 2), 'steel', [0, 0, z + Math.sign(z) * 0.022]);
     rod.add(head);
     const head2 = P.add(new THREE.CylinderGeometry(0.034, 0.034, 0.02, c.high ? 20 : 10).rotateX(PI / 2), 'steel', [L, 0, z + Math.sign(z) * 0.022]);
     rod.add(head2);
   }
-  rod.add(P.add(new THREE.CylinderGeometry(0.018, 0.018, 0.17, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0]));
-  slider.add(P.add(new THREE.CylinderGeometry(0.02, 0.02, 0.19, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0]));
+  rod.add(P.add(new THREE.CylinderGeometry(0.018, 0.018, 0.15, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0.0]));
+  slider.add(P.add(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0.012]));
   slider.add(P.add(new THREE.BoxGeometry(0.13, 0.03, 0.09), 'steel', [0, -0.012, 0]));
   P.group.add(rod, slider);
   const R = [AS_R[0] - PIVOT.x, AS_R[1] - PIVOT.y];
@@ -615,10 +615,10 @@ const PART_DEFS = [
     desc: 'Cincin pengunci yang menahan pin engsel agar tidak lepas.', at: [6.4, 0.7] },
   { id: 'front-unit', name: 'Unit Depan', nameEn: 'Front unit', group: 'luar', order: 4, build: buildFrontUnit,
     desc: 'Klem tipis di moncong yang menyatukan laras dan tabung kompresi.', explode: [1.1, 0, 0] },
-  { id: 'pump-arm', name: 'Tuas Pompa', nameEn: 'Pump arm (forend)', group: 'pompa', order: 4, build: buildArm, pivot: true,
-    desc: 'Kayu yang diayun turun untuk memompa udara ke tabung kompresi.', explode: [0.3, -1.3, 0] },
-  { id: 'anak-stang', name: 'Anak Stang', nameEn: 'Link rods (anak stang)', group: 'pompa', order: 4, build: buildAnakStang, pivot: true,
-    desc: 'Dua batang pipih kecil yang menyambung tuas pompa ke pin geser di bawah tabung. Saat tuas dibuka, batang ini menarik pin ke depan sehingga piston pompa ikut bergerak.', explode: [-0.5, -1.9, 0] },
+  { id: 'pump-arm', name: 'Anak Stang Depan', nameEn: 'Front link (pump handle)', group: 'pompa', order: 4, build: buildArm, pivot: true,
+    desc: 'Anak stang yang besar di depan, lengkap dengan gagang kayu tempat tangan memompa. Berengsel di blok moncong dan diayun turun untuk memompa udara ke tabung kompresi.', explode: [0.3, -1.3, 0] },
+  { id: 'anak-stang', name: 'Anak Stang Belakang', nameEn: 'Rear link rod (anak stang)', group: 'pompa', order: 4, build: buildAnakStang, pivot: true,
+    desc: 'Batang pipih kecil yang menyambung anak stang depan (tuas pompa) ke pin di dalam slot tabung. Saat tuas dibuka, batang ini menarik pin sepanjang slot sehingga piston pompa ikut bergerak.', explode: [-0.5, -1.9, 0] },
   { id: 'conn-pin', name: 'Pin Penghubung', nameEn: 'Connecting pin', group: 'pompa', order: 5, build: buildConnPin,
     desc: 'Menyambung tuas pompa dengan underlever.', at: [5.9, -0.2] },
   { id: 'underlever', name: 'Underlever', nameEn: 'Underlever link', group: 'pompa', order: 5, build: buildUnderlever,
