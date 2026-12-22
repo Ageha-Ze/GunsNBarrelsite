@@ -114,7 +114,7 @@ function makeCtx(high) {
   // real photo of the Sharp Innova wood (stock + pump handle), projected in side view
   let photo = null;
   try {
-    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222b', import.meta.url).href);
+    photo = new THREE.TextureLoader().load(new URL('../img/innova-wood.webp?v=20261222c', import.meta.url).href);
     photo.colorSpace = THREE.SRGBColorSpace; photo.anisotropy = 4;
   } catch (e) { photo = null; }
   const ctx = {
@@ -360,6 +360,9 @@ function buildBarrel(P, c) {
 function buildTube(P, c) {
   P.add(latheX(tubeLoop(-1.30, 4.68, RT, RT - 0.018, 0.008), c.seg), 'blued', [0, TY, 0]);
   if (c.high) for (const x of [1.3, 3.6]) P.add(ringX(RT, 0.005, c.seg), 'bluedPlate', [x, TY, 0]);
+  // long slot on the underside where the anak stang pin rides inside the tube
+  P.add(new THREE.BoxGeometry(2.5, 0.014, 0.1), 'steelDark', [2.7, TY - RT + 0.002, 0]);
+  if (c.high) for (const z of [-0.058, 0.058]) P.add(new THREE.BoxGeometry(2.5, 0.016, 0.014), 'bluedPlate', [2.7, TY - RT + 0.002, z]);
 }
 
 function buildFrontUnit(P, c) {
@@ -380,7 +383,7 @@ function buildArm(P, c) {
 
 /* Anak stang: thin flat link rods from a rivet on the steel pump arm to a slider pin under the pump tube.
    The slider moves along the tube while the arm swings (fixed rod length). All in pivot-local coords. */
-const AS_R = [3.04, -0.14], AS_SY = -0.16, AS_L = 1.4;
+const AS_R = [3.04, -0.14], AS_SY = -0.045, AS_L = 1.4;
 function buildAnakStang(P, c) {
   const L = AS_L, rod = new THREE.Group(), slider = new THREE.Group();
   for (const z of [-0.082, 0.082]) {
@@ -391,8 +394,8 @@ function buildAnakStang(P, c) {
     rod.add(head2);
   }
   rod.add(P.add(new THREE.CylinderGeometry(0.018, 0.018, 0.17, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0]));
-  slider.add(P.add(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0]));
-  slider.add(P.add(new THREE.BoxGeometry(0.15, 0.085, 0.1), 'steelDark', [0, 0.03, 0]));
+  slider.add(P.add(new THREE.CylinderGeometry(0.02, 0.02, 0.19, 10).rotateX(PI / 2), 'steelDark', [0, 0, 0]));
+  slider.add(P.add(new THREE.BoxGeometry(0.13, 0.03, 0.09), 'steel', [0, -0.012, 0]));
   P.group.add(rod, slider);
   const R = [AS_R[0] - PIVOT.x, AS_R[1] - PIVOT.y];
   P.group.userData.update = (th) => {
