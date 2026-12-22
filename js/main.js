@@ -1,6 +1,6 @@
-import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261222a';
-import { setupBelajar } from './belajar.js?v=20261222a';
-import { setupPeta } from './peta.js?v=20261222a';
+import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261222b';
+import { setupBelajar } from './belajar.js?v=20261222b';
+import { setupPeta } from './peta.js?v=20261222b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -173,7 +173,7 @@ function setupShowcase() {
   const go = async () => {
     if (started) return; started = true;
     try {
-      const m = await import('./showcase.js?v=20261222a');
+      const m = await import('./showcase.js?v=20261222b');
       m.initShowcase(host, { mode: 'scroll' });
     } catch (e) {
       console.warn('[showcase]', e);
@@ -263,7 +263,7 @@ safe('showcase', setupShowcase);
   loader.mark('three');
   if (threeOk) {
     try {
-      const { initHero } = await import('./hero.js?v=20261222a');
+      const { initHero } = await import('./hero.js?v=20261222b');
       heroApi = initHero(document.getElementById('hero-canvas'));
       onScroll();
     } catch (e) {

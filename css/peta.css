@@ -17,7 +17,7 @@
 .pt-iname{font:400 70px/1 var(--display);letter-spacing:.02em;white-space:nowrap}
 .pt-icount{font:700 24px var(--sans);letter-spacing:.1em;text-transform:uppercase;opacity:.75;white-space:nowrap}
 .pt-stage[data-view="world"] .pt-ilabel{transform:translate(-50%,0) scale(1.25);transform-origin:50% 0}
-@media (max-width:820px){.pt-stage[data-view="world"] .pt-ilabel{transform:translate(-50%,0) scale(1.5)}}
+@media (max-width:820px){.pt-stage[data-view="world"] .pt-ilabel{transform:translate(-50%,0) scale(.8)}}
 .pt-ilabel:hover{filter:brightness(1.08)}
 .pt-ilabel.dim{opacity:.0;pointer-events:none}
 .pt-node{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot));padding:0;border:0;background:none;cursor:pointer;transition:opacity .5s,transform .6s cubic-bezier(.22,.8,.2,1)}

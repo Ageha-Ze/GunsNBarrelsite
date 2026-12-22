@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildRifle } from './rifle.js?v=20261222a';
+import { buildRifle } from './rifle.js?v=20261222b';
 
 export function initHero(host) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

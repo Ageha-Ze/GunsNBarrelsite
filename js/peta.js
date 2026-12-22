@@ -1,6 +1,6 @@
 // "Peta produk": katalog berbentuk dinding senjata. Klik rak -> kamera mendekat ke kategori,
 // klik produk -> kamera mendekat ke produk. Tanpa library; kamera = CSS transform.
-import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261222a';
+import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261222b';
 
 // Peta produk = "Gun Wall": dinding armory berlubang (pegboard) dengan tiga fixture:
 // rak senapan kayu, lemari kaca peluru, dan rak busa teleskop. Klik -> kamera mendekat + spotlight.
@@ -108,6 +108,11 @@ export function setupPeta() {
     if (on) { spotEl.style.setProperty('--sx', x + 'px'); spotEl.style.setProperty('--sy', y + 'px'); spotEl.style.setProperty('--sw', rx + 'px'); spotEl.style.setProperty('--sh', ry + 'px'); }
   }
   function apply(instant) {
+    /* HP: dinding penuh selebar layar (stage setinggi dinding), zoom kategori/produk setinggi layar */
+    if (narrow()) {
+      const w0 = stage.clientWidth;
+      stage.style.height = Math.round(view.mode === 'world' ? (WORLD.h + 40) * w0 / (WORLD.w + 40) : Math.min(760, Math.max(560, innerHeight * 0.86))) + 'px';
+    } else stage.style.height = '';
     const { W, H } = size();
     stage.classList.toggle('instant', !!instant || reduced());
     stage.dataset.view = view.mode;
@@ -168,7 +173,12 @@ export function setupPeta() {
     setTimeout(() => { const t = document.getElementById('ngt-' + a.dataset.ngtab); if (t) t.click(); }, 60);
   });
 
-  const go = (v, instant) => { view = v; apply(instant); };
+  const go = (v, instant) => {
+    const was = view.mode; view = v; apply(instant);
+    if (narrow() && !instant && was !== v.mode && (was === 'world' || v.mode === 'world')) {
+      requestAnimationFrame(() => scrollTo({ top: Math.max(0, stage.getBoundingClientRect().top + scrollY - 76), behavior: reduced() ? 'auto' : 'smooth' }));
+    }
+  };
   const step = (d) => {
     const same = nodes.map((x, k) => [x, k]).filter(([x]) => x.cat === view.cat).map(([, k]) => k);
     const i = same.indexOf(view.k); go({ mode: 'product', cat: view.cat, k: same[(i + d + same.length) % same.length] });
