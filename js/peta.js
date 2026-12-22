@@ -1,6 +1,6 @@
 // "Peta produk": katalog berbentuk dinding senjata. Klik rak -> kamera mendekat ke kategori,
 // klik produk -> kamera mendekat ke produk. Tanpa library; kamera = CSS transform.
-import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261222d';
+import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261222e';
 
 // Peta produk = "Gun Wall": dinding armory berlubang (pegboard) dengan tiga fixture:
 // rak senapan kayu, lemari kaca peluru, dan rak busa teleskop. Klik -> kamera mendekat + spotlight.
