@@ -1,6 +1,6 @@
 // Section edukasi "Ngulik Airgun": tab topik dan kamus kilat.
 // Isi ditulis sendiri berdasarkan modul belajar pemilik. Bukan nasihat hukum.
-import { SITE } from './catalog.js?v=20261222g';
+import { SITE } from './catalog.js?v=20261223b';
 
 const TOPICS = [
   {
@@ -200,7 +200,7 @@ const TOPICS = [
     id: 'canon', label: 'Bedah Canon 802', title: 'Bedah Canon 802 Lightning: isi dan namanya',
     lead: 'Canon 802 itu senapan pompa (uklik) laras tunggal. Tap titik di gambar untuk lihat nama bagian dan fungsinya. Modelnya digambar ulang dari foto produk, jadi dipakai buat belajar, bukan gambar teknis pabrik.',
     blocks: [
-      { t: 'figure', img: 'img/canon-802.webp', iw: 1759, ih: 313, alt: 'Render samping Canon 802 Lightning dengan titik penanda bagian',
+      { t: 'figure', viewer: true, img: 'img/canon-802.webp', iw: 1759, ih: 313, alt: 'Render samping Canon 802 Lightning dengan titik penanda bagian',
         hots: [
           { x: 2.2, y: 14.7, h: 'Kap bidik depan', p: 'Silinder berlubang di atas braket. Dipakai sebagai titik bidik depan, sejajar dengan sight belakang.' },
           { x: 8.6, y: 21.7, h: 'Shroud moncong (peredam)', p: 'Selongsong persegi di ujung laras dengan oval timbul dan plat nama Canon. Ujung depannya ada stub berulir. Fungsinya meredam bunyi dan melindungi ujung laras.' },
@@ -320,8 +320,13 @@ function blockHTML(b) {
       return `<aside class="ng-callout ng-tip"><b>${b.title}</b><p>${b.text}</p></aside>`;
     case 'warn':
       return `<aside class="ng-callout ng-warn"><b>${b.title}</b><ul>${b.items.map((i) => `<li>${i}</li>`).join('')}</ul></aside>`;
-    case 'figure':
-      return `<figure class="ng-fig" data-fig><div class="ng-figwrap"><div class="ng-figin"><img src="${b.img}" width="${b.iw}" height="${b.ih}" alt="${esc(b.alt)}" loading="lazy">${b.hots.map((h, i) => `<button type="button" class="ng-hot" style="left:${h.x}%;top:${h.y}%" data-k="${i}" aria-label="${esc(h.h)}"><span>${i + 1}</span></button>`).join('')}</div></div><div class="ng-figcard" aria-live="polite"><b></b><p>Tap angka di gambar untuk lihat nama dan fungsi bagiannya.</p></div><ol class="ng-figkey">${b.hots.map((h, i) => `<li><button type="button" data-k="${i}">${h.h}</button></li>`).join('')}</ol><script type="application/json">${JSON.stringify(b.hots).replace(/</g, '\\u003c')}</script></figure>`;
+    case 'figure': {
+      const dots = b.hots.map((h, i) => `<button type="button" class="ng-hot" ${b.viewer ? '' : `style="left:${h.x}%;top:${h.y}%" `}data-k="${i}" aria-label="${esc(h.h)}"><span>${i + 1}</span></button>`).join('');
+      const stage = b.viewer
+        ? `<div class="ng-figin ng-3d"><div class="ng-cv" data-cv><img src="${b.img}" width="${b.iw}" height="${b.ih}" alt="${esc(b.alt)}" loading="lazy"></div>${dots}<button type="button" class="ng-home" data-home hidden>Tampilan penuh</button></div>`
+        : `<div class="ng-figin"><img src="${b.img}" width="${b.iw}" height="${b.ih}" alt="${esc(b.alt)}" loading="lazy">${dots}</div>`;
+      return `<figure class="ng-fig" data-fig><div class="ng-figwrap">${stage}</div>${b.viewer ? '<p class="ng-hint">Geser untuk memutar, cubit atau scroll untuk zoom. Tap angka untuk melihat bagiannya.</p>' : ''}<div class="ng-figcard" aria-live="polite"><b></b><p>Tap angka di gambar untuk lihat nama dan fungsi bagiannya.</p></div><ol class="ng-figkey">${b.hots.map((h, i) => `<li><button type="button" data-k="${i}">${h.h}</button></li>`).join('')}</ol><script type="application/json">${JSON.stringify(b.hots).replace(/</g, '\\u003c')}</script></figure>`;
+    }
     case 'note':
       return `<p class="ng-note">${b.text}</p>`;
     default:
@@ -341,15 +346,27 @@ function setupTabs(root) {
     btns.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
     panel.setAttribute('aria-labelledby', btns[i].id);
     panel.innerHTML = panelHTML(TOPICS[i]);
+    panel.querySelectorAll('[data-cv]').forEach(async (host) => {
+      const fig = host.closest('[data-fig]'); if (!fig) return;
+      try {
+        const m = await import('./canon.js?v=20261223b');
+        const cv = await m.mountCanon(host, JSON.parse(fig.querySelector('script').textContent), { v: '20261223b' });
+        if (!host.isConnected) return;
+        fig._cv = cv; host.classList.add('on');
+      } catch (err) { /* WebGL tidak ada: tetap tampil gambar statis */ }
+    });
     if (focus) btns[i].focus();
     btns[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   };
   tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(+b.dataset.i, false); });
   panel.addEventListener('click', (e) => {
+    const hm = e.target.closest('[data-home]');
+    if (hm) { const f = hm.closest('[data-fig]'); if (f && f._cv) f._cv.home(); hm.hidden = true; return; }
     const b = e.target.closest('[data-k]'); const fig = b && b.closest('[data-fig]'); if (!fig) return;
     const hots = JSON.parse(fig.querySelector('script').textContent), h = hots[+b.dataset.k], card = fig.querySelector('.ng-figcard');
     card.querySelector('b').textContent = (+b.dataset.k + 1) + '. ' + h.h; card.querySelector('p').textContent = h.p;
     fig.querySelectorAll('.ng-hot').forEach((x) => x.classList.toggle('on', x.dataset.k === b.dataset.k));
+    if (fig._cv) { fig._cv.focus(+b.dataset.k); const hb = fig.querySelector('[data-home]'); if (hb) hb.hidden = false; }
   });
   tabs.addEventListener('keydown', (e) => {
     const cur = btns.findIndex((b) => b.getAttribute('aria-selected') === 'true');
