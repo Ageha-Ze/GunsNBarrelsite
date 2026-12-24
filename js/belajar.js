@@ -1,6 +1,6 @@
 // Section edukasi "Ngulik Airgun": tab topik dan kamus kilat.
 // Isi ditulis sendiri berdasarkan modul belajar pemilik. Bukan nasihat hukum.
-import { SITE } from './catalog.js?v=20261223b';
+import { SITE } from './catalog.js?v=20261224a';
 
 const TOPICS = [
   {
@@ -349,8 +349,8 @@ function setupTabs(root) {
     panel.querySelectorAll('[data-cv]').forEach(async (host) => {
       const fig = host.closest('[data-fig]'); if (!fig) return;
       try {
-        const m = await import('./canon.js?v=20261223b');
-        const cv = await m.mountCanon(host, JSON.parse(fig.querySelector('script').textContent), { v: '20261223b' });
+        const m = await import('./canon.js?v=20261224a');
+        const cv = await m.mountCanon(host, JSON.parse(fig.querySelector('script').textContent), { v: '20261224a' });
         if (!host.isConnected) return;
         fig._cv = cv; host.classList.add('on');
       } catch (err) { /* WebGL tidak ada: tetap tampil gambar statis */ }
