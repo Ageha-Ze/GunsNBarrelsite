@@ -1,6 +1,6 @@
 // "Peta produk": katalog berbentuk dinding senjata. Klik rak -> kamera mendekat ke kategori,
 // klik produk -> kamera mendekat ke produk. Tanpa library; kamera = CSS transform.
-import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261224b';
+import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261224c';
 
 // Peta produk = "Gun Wall": dinding armory berlubang (pegboard) dengan tiga fixture:
 // rak senapan kayu, lemari kaca peluru, dan rak busa teleskop. Klik -> kamera mendekat + spotlight.
@@ -8,12 +8,12 @@ import { SITE, CATEGORIES, CATALOG } from './catalog.js?v=20261224b';
 const LAYOUTS = {
   wide: { w: 3400, h: 2200, fx: {
     Senapan: { kind: 'rack', x: 100, y: 200, w: 1700, h: 1260, cols: 2, box: [760, 230] },
-    Peluru: { kind: 'cab', x: 1960, y: 200, w: 1340, h: 1260, cols: 4, box: [240, 240] },
+    Peluru: { kind: 'cab', x: 1960, y: 200, w: 1340, h: 1260, cols: 5, box: [210, 210] },
     Teleskop: { kind: 'shelf', x: 640, y: 1680, w: 2120, h: 450, cols: 4, box: [440, 250] } } },
-  tall: { w: 1300, h: 4780, fx: {
+  tall: { w: 1300, h: 5300, fx: {
     Senapan: { kind: 'rack', x: 60, y: 200, w: 1180, h: 1880, cols: 1, box: [1000, 200] },
-    Peluru: { kind: 'cab', x: 60, y: 2340, w: 1180, h: 1380, cols: 3, box: [300, 230] },
-    Teleskop: { kind: 'shelf', x: 60, y: 3980, w: 1180, h: 700, cols: 2, box: [500, 230] } } },
+    Peluru: { kind: 'cab', x: 60, y: 2340, w: 1180, h: 1900, cols: 3, box: [290, 200] },
+    Teleskop: { kind: 'shelf', x: 60, y: 4500, w: 1180, h: 700, cols: 2, box: [500, 230] } } },
 };
 const PAD = 34, PLATE = 130;
 

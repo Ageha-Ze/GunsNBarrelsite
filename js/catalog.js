@@ -50,6 +50,11 @@ export const CATALOG = [
   { id: 'sky-slug-141', img: 'img/cut/sky-slug-141.webp', iw: 480, ih: 421, name: 'SKY Slug 14.1 grain', category: 'Peluru', detail: 'Slug 4.5 mm', price: 120000 },
   { id: 'sky-slug-15', img: 'img/cut/sky-slug-15.webp', iw: 480, ih: 479, name: 'SKY Slug 15 grain', category: 'Peluru', detail: 'Slug 4.5 mm', price: 120000 },
   { id: 'sky-slug-16', img: 'img/cut/sky-slug-16.webp', iw: 480, ih: 407, name: 'SKY Slug 16 grain', category: 'Peluru', detail: 'Slug 4.5 mm', price: 120000 },
+  { id: 'jsb-exact-monster', img: 'img/cut/jsb-exact-monster.webp', iw: 480, ih: 480, name: 'JSB Exact Monster Diabolo', category: 'Peluru', detail: 'Kaleng isi 400', price: 185000 },
+  { id: 'rws-superdome', img: 'img/cut/rws-superdome.webp', iw: 480, ih: 429, name: 'RWS Superdome Field Line', category: 'Peluru', detail: 'Kaleng isi 500', price: 190000 },
+  { id: 'samyang', img: 'img/cut/samyang.webp', iw: 480, ih: 430, name: 'Samyang', category: 'Peluru', detail: 'Kaleng isi 180', price: 155000 },
+  { id: 'sharp-diabolo', img: 'img/cut/sharp-diabolo.webp', iw: 440, ih: 450, name: 'Sharp Diabolo', category: 'Peluru', detail: 'Kotak kecil', price: 5000 },
+  { id: 'rws-md', img: 'img/cut/rws-md.webp', iw: 440, ih: 450, name: 'RWS MD', category: 'Peluru', detail: 'Kotak kecil', price: 7000 },
 
   { id: 'spike', img: 'img/cut/spike.webp', iw: 798, ih: 829, name: 'Spike', category: 'Teleskop', detail: '', price: 400000 },
   { id: 'marcool', img: 'img/cut/marcool.webp', iw: 1200, ih: 556, name: 'Marcool', category: 'Teleskop', detail: '', price: 650000 },
