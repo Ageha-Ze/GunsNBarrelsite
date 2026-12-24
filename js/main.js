@@ -173,7 +173,7 @@ function setupShowcase() {
   const go = async () => {
     if (started) return; started = true;
     try {
-      const m = await import('./showcase.js?v=20261224c');
+      const m = await import('./showcase.js?v=20261225a');
       m.initShowcase(host, { mode: 'scroll' });
     } catch (e) {
       console.warn('[showcase]', e);

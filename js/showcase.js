@@ -11,6 +11,11 @@ const INTRO = 3, PUMP = 3, HOLD = 10, END = 2;
 const STAG = 0.34, DUR = 3.4, RSTAG = 0.14, RDUR = 1.6;
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const HOLD_W = 2.2; /* scroll weight of the exploded-hold segment */
+/* pump linkage parts come off without the generic upward arc / tumble, so nothing swings up over the barrel */
+const PUMP_LINK = new Set(['pump-arm', 'anak-stang', 'underlever', 'conn-pin', 'hinge-pin', 'circlip']);
+const LEVER_SWING = 0.8; /* rad, peak downward swing of the lever about its front hinge while it detaches */
+const CARD_FADE = 0.16; /* scroll units a step card takes to fade in / out at its segment edges */
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const IDLE_RESUME_MS = 4000;
 const NARROW = 720;
 
@@ -508,10 +513,15 @@ function build(container, opts, loadingEl) {
       const s = partState(d.step, tt);
       d.m = s.m;
       if (s.m > 0 || s.arc > 0) {
-        const e = s.m;
+        const link = PUMP_LINK.has(d.id);
+        /* the two lever parts hang on the hinge (parentInv set): open downward first, then slide away */
+        const lever = link && !!d.parentInv;
+        const e = lever ? smooth(0.1, 1, s.m) : s.m;
+        const arc = link ? 0 : s.arc;
         const rnd = ((d.idx * 37) % 11) / 11;
-        const px = d.A.x + d.exp.x * e, py = d.A.y + d.exp.y * e + s.arc * (0.3 + 0.6 * rnd), pz = d.A.z + d.exp.z * e + s.arc * (rnd - 0.5) * 0.9;
-        tmpQ.setFromAxisAngle(d.axis, s.arc * (0.8 + 0.9 * rnd) * (d.idx % 2 ? 1 : -1)).multiply(d.Q0);
+        const px = d.A.x + d.exp.x * e, py = d.A.y + d.exp.y * e + arc * (0.3 + 0.6 * rnd), pz = d.A.z + d.exp.z * e + arc * (rnd - 0.5) * 0.9;
+        if (lever) tmpQ.setFromAxisAngle(Z_AXIS, LEVER_SWING * Math.sin(Math.PI * s.m)).multiply(d.Q0); /* +z = rear end goes down */
+        else tmpQ.setFromAxisAngle(d.axis, arc * (0.8 + 0.9 * rnd) * (d.idx % 2 ? 1 : -1)).multiply(d.Q0);
         if (d.parentInv) {
           tmpM.compose(tmpV.set(px, py, pz), tmpQ, d.S0).premultiply(d.parentInv);
           tmpM.decompose(d.obj.position, d.obj.quaternion, d.obj.scale);
@@ -632,17 +642,17 @@ function build(container, opts, loadingEl) {
     if (!cardsHost) return;
     const mobile = W < 900;
     const fu = pCur * sumW;
-    const spacing = mobile ? H * 0.3 : H * 0.7;
     const anchor = mobile ? H - 150 - 70 : H * 0.62;
     for (let k = 0; k < cardEls.length; k++) {
-      const x = segS[k] + segW[k] / 2 - fu;
-      const e = 0.3 + (segW[k] - 1) / 2; /* dead zone: active card stays dead-centre */
-      const d = x - Math.max(-e, Math.min(e, x));
+      /* all cards share one slot; each is visible only inside its own scroll segment, so two never overlap */
+      let x = segS[k] + segW[k] / 2 - fu; /* >0: still to come, <0: already passed */
+      if ((k === 0 && x > 0) || (k === cardEls.length - 1 && x < 0)) x = 0;
+      const half = segW[k] / 2;
       const ax = Math.max(0, Math.abs(x) - (segW[k] - 1) / 2);
       const h = cardH[k] || 160;
-      const op = mobile ? 1 - smooth(0.4, 0.85, ax) : 0.16 + 0.84 * (1 - smooth(0.4, 1.0, ax));
+      const op = 1 - smooth(half - CARD_FADE, half, Math.abs(x));
       const c = cardEls[k];
-      let yy = anchor + d * spacing - h / 2;
+      let yy = anchor - h / 2 + Math.sign(x) * (1 - op) * 18;
       if (!mobile && k === holdIdx) {
         const pf = 1 - smooth(0.0, 0.45, ax);
         c.classList.toggle('sc-card-pill', pf > 0.5);
