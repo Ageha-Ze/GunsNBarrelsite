@@ -33,7 +33,7 @@ export const CATALOG = [
   { id: 'canon-lightning-802', img: 'img/cut/20.webp', iw: 1200, ih: 264, name: "Canon Lightning 802 Precizion P'1000 Silencer / L802 HPLR", category: 'Senapan', detail: 'Kaliber 4.5 mm', price: 1450000 },
   { id: 'sharp-innova-truglo', img: 'img/cut/10.webp', iw: 1200, ih: 275, name: 'Sharp Innova Truglo', category: 'Senapan', detail: 'Senapan pompa', price: 950000, sharp: true },
   { id: 'sharp-innova-short-kayu', img: 'img/cut/sharp-innova-short-kayu.webp', iw: 1000, ih: 286, name: 'Sharp Innova Short Kayu', category: 'Senapan', detail: 'Senapan pompa, popor kayu', price: 685000, sharp: true },
-  { id: 'sharp-innova-tiger-truglo', img: 'img/cut/sharp-innova-tiger-truglo.webp', iw: 1000, ih: 656, name: 'Sharp Innova Tiger Truglo', category: 'Senapan', detail: 'Senapan pompa', price: 1000000, sharp: true },
+  { id: 'sharp-innova-tiger-truglo', img: 'img/cut/sharp-innova-tiger-truglo.webp', iw: 1000, ih: 656, name: 'Sharp Tiger Long Popor Ukir Truglo', category: 'Senapan', detail: 'Senapan pompa, popor ukir', price: 1000000 },
   { id: 'sharp-innova-tiger-r8-truglo', img: 'img/cut/sharp-tiger-r8.webp', iw: 1200, ih: 339, name: 'Sharp Tiger Long Barrel R8 Truglo', category: 'Senapan', detail: 'Senapan pompa, laras panjang', price: 1000000 },
 
   { id: 'jawara-pasopati', img: 'img/cut/jawara-pasopati.webp', iw: 866, ih: 473, name: 'Jawara Pasopati', category: 'Peluru', detail: '', price: 8000 },
