@@ -40,7 +40,7 @@ export const CATALOG = [
   { id: 'jawara-gatotkaca', img: 'img/cut/jawara-gatotkaca.webp', iw: 1000, ih: 797, name: 'Jawara Gatotkaca', category: 'Peluru', detail: '', price: 7000 },
   { id: 'jawara-arjuna', img: 'img/cut/jawara-arjuna.webp', iw: 774, ih: 670, name: 'Jawara Arjuna', category: 'Peluru', detail: '', price: 8000 },
   { id: 'jawara-gr12', img: 'img/cut/jawara-gr12.webp', iw: 715, ih: 1000, name: 'Jawara GR12', category: 'Peluru', detail: '', price: 85000 },
-  { id: 'sd-field-line', img: 'img/cut/sd-field-line-kotak.webp', iw: 548, ih: 589, name: 'SD Field Line', category: 'Peluru', detail: 'Kotak kecil', price: 7000 },
+  { id: 'sd-field-line', img: 'img/cut/sd-field-line-kotak.webp', iw: 548, ih: 589, name: 'SD Field Line', category: 'Peluru', detail: 'Kotak kecil, 1 pak isi 10 Rp 65.000', price: 7000 },
   { id: 'rocket', img: 'img/cut/rocket.webp', iw: 576, ih: 572, name: 'Rocket', category: 'Peluru', detail: '', price: 89500 },
   { id: 'canon-hercules', img: 'img/cut/canon-hercules.webp', iw: 788, ih: 1000, name: 'Canon Hercules', category: 'Peluru', detail: '', price: 92000 },
   { id: 'canon-dome', img: 'img/cut/canon-dome.webp', iw: 1000, ih: 785, name: 'Canon Dome', category: 'Peluru', detail: '', price: 92000 },
