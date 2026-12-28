@@ -1,6 +1,6 @@
-import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261227c';
-import { setupBelajar } from './belajar.js?v=20261227c';
-import { setupPeta } from './peta.js?v=20261227c';
+import { SITE, CATALOG, CATEGORIES } from './catalog.js?v=20261229a';
+import { setupBelajar } from './belajar.js?v=20261229a';
+import { setupPeta } from './peta.js?v=20261229a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

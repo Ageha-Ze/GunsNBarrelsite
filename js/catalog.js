@@ -45,7 +45,7 @@ export const CATALOG = [
   { id: 'canon-hercules', img: 'img/cut/canon-hercules.webp', iw: 788, ih: 1000, name: 'Canon Hercules', category: 'Peluru', detail: '', price: 92000 },
   { id: 'canon-dome', img: 'img/cut/canon-dome.webp', iw: 1000, ih: 785, name: 'Canon Dome', category: 'Peluru', detail: '', price: 92000 },
   { id: 'sumo', img: 'img/cut/sumo.webp', iw: 1000, ih: 676, name: 'Sumo', category: 'Peluru', detail: '', price: 87500 },
-  { id: 'greyhound', img: 'img/cut/greyhound.webp', iw: 712, ih: 735, name: 'Greyhound', category: 'Peluru', detail: '', price: 85000 },
+  { id: 'greyhound', img: 'img/cut/greyhound.webp', iw: 712, ih: 735, name: 'Greyhound', category: 'Peluru', detail: 'Kaleng isi 500', price: 95000 },
   { id: 'sky-slug-135', img: 'img/cut/sky-slug-135.webp', iw: 480, ih: 532, name: 'SKY Slug 13.5 grain', category: 'Peluru', detail: 'Slug 4.5 mm', price: 120000 },
   { id: 'sky-slug-141', img: 'img/cut/sky-slug-141.webp', iw: 480, ih: 421, name: 'SKY Slug 14.1 grain', category: 'Peluru', detail: 'Slug 4.5 mm', price: 120000 },
   { id: 'sky-slug-15', img: 'img/cut/sky-slug-15.webp', iw: 480, ih: 479, name: 'SKY Slug 15 grain', category: 'Peluru', detail: 'Slug 4.5 mm', price: 120000 },
